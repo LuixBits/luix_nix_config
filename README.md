@@ -96,7 +96,7 @@ for today's journal and calendar. Star Citizen uses those same journal days.
 
 ## Codex, Claude Code, Kimi Code, and Herdr updates
 
-All four applications come from the shared `llm-agents` flake input:
+The agent CLIs, Herdr TUI, desktop app, and core come from the shared `llm-agents` flake input:
 [numtide/llm-agents.nix](https://github.com/numtide/llm-agents.nix). It checks for
 updates daily and provides a signed binary cache. We keep its own tested
 `nixpkgs` revision so its cached packages can be reused. The cache is configured
@@ -105,12 +105,24 @@ both for the flake's first rebuild and in the system Nix settings.
 Use the standard `codex`, `claude`, and `kimi` commands. Herdr's separately
 packaged plugins retain their own versions in `home/modules/herdr/default.nix`.
 
-The package maintainers update CLI versions and download hashes. There are no
-manual version pins for these four applications in this repository. The
+Open the desktop GUI with `herdr-app`, or select **Herdr** in the application
+launcher. Its backend is installed as `herdr-core` with the `hc` command. The
+desktop app uses its own core and configuration under `~/.config/herdr-app`;
+it does not attach to the TUI's `herdr-siga` or `herdr-luix` sessions. Create
+desktop spaces for the same repositories when trying the GUI. Both versions
+can run alongside each other.
+
+The work configuration also installs the [SIGA desktop design](home/modules/herdr/siga/README.md).
+Select the `siga` layout for the branded light/dark palettes, logos and a
+Light / Dark / System appearance switch. The asset bundle can be shared with
+colleagues without sharing personal Herdr settings or sessions.
+
+The package maintainers update versions and download hashes. There are no
+manual version pins for these applications in this repository. The
 existing `flakeonly` and `buildall` helpers already run `nix flake update`, so
 they refresh this input along with the rest of the configuration.
 
-To refresh just these four applications, run this from the repository:
+To refresh these applications, run this from the repository:
 
 ```sh
 nix flake update llm-agents
@@ -123,12 +135,12 @@ CLI release can take time to reach `llm-agents`; daily updates do not guarantee
 that it always has the newest upstream release immediately.
 
 Model choice is separate from the installed CLI version. For example, start
-Codex with `codex --model gpt-6-sol`, or Claude with `claude --model opus` or
+Codex with `codex --model gpt-6.2-sol`, or Claude with `claude --model opus` or
 `claude --model fable`. `/model` opens each CLI's model picker. Availability also
 depends on the signed-in account and organization policies.
 
 The Codex activation defaults in the programming module currently set
-`gpt-6-astra` with `xhigh` reasoning on every rebuild. Change those defaults in
+`gpt-6.2-sol` with `xhigh` reasoning on every rebuild. Change those defaults in
 Nix if you want a different persistent model; a local picker choice can be
 overwritten by the next rebuild. Claude's model choice stays in its user
 settings.

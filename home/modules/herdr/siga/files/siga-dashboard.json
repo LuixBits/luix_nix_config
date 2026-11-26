@@ -1,0 +1,7 @@
+{
+  "jira": "https://sigamsdcrm.atlassian.net/jira/software/c/projects/CX/boards/11",
+  "confluence": "https://sigamsdcrm.atlassian.net/wiki/spaces/CX",
+  "timebooking": "https://sigaxrm1.crm4.dynamics.com/main.aspx?appid=b9443462-ad81-ea11-a811-000d3aa87ea7&pagetype=dashboard&id=ba275f15-a153-4d07-a110-07e89e189f69&type=system&_canOverride=true",
+  "food": "https://apps.powerapps.com/play/e/default-9030b414-64ec-41ed-a21b-2dbe11274de9/a/dc7d7d3d-d8cc-41b0-b68d-20880dbad1d4?tenantId=9030b414-64ec-41ed-a21b-2dbe11274de9#legacyredirected",
+  "teams": "https://teams.microsoft.com/"
+}

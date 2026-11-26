@@ -22,7 +22,7 @@ let
       BEGIN {
         print "approval_policy = \"on-request\""
         print "sandbox_mode = \"workspace-write\""
-        print "model = \"gpt-6-astra\""
+        print "model = \"gpt-6.2-sol\""
         print "model_reasoning_effort = \"xhigh\""
         print "personality = \"pragmatic\""
       }
@@ -53,7 +53,7 @@ in
     enable = true;
     package = aiPackages.codex;
     context = ''
-      # Personal agent guidance
+      # User-specific rules
 
       ## Commit messages
 

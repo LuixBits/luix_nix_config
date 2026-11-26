@@ -1,22 +1,9 @@
 { lib, pkgs, ... }:
 let
   firefoxDesktop = "firefox.desktop";
-  # TEMPORARY WORKAROUND: Firefox 153 corrupts browser chrome under native
-  # Wayland on this host. Remove this wrapper after the upstream regression is
-  # fixed and native Wayland has been verified on the framework host.
-  # Upstream: https://bugzilla.mozilla.org/show_bug.cgi?id=2049922
-  firefoxX11 = pkgs.symlinkJoin {
-    name = "firefox-x11-${pkgs.firefox.version}";
-    paths = [ pkgs.firefox ];
-    nativeBuildInputs = [ pkgs.makeWrapper ];
-    postBuild = ''
-      wrapProgram "$out/bin/firefox" \
-        --set MOZ_ENABLE_WAYLAND 0
-    '';
-  };
   herdrAdminFirefox = pkgs.writeShellApplication {
     name = "herdr-firefox-admin";
-    runtimeInputs = [ firefoxX11 pkgs.coreutils ];
+    runtimeInputs = [ pkgs.firefox pkgs.coreutils ];
     text = ''
       data_home="''${XDG_DATA_HOME:-$HOME/.local/share}"
       profile_dir="$data_home/luix-browser-profiles/firefox-admin"
@@ -83,7 +70,7 @@ in
     chromium
     discord
     fido2-manage
-    firefoxX11
+    firefox
     herdrAdminFirefox
     herdrNormalChromium
     gnome-disk-utility
