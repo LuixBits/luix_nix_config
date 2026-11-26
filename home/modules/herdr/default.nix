@@ -1,8 +1,20 @@
 { config, inputs, lib, pkgs, ... }:
 let
+  agentPackages = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  # Herdr launches tools through $SHELL -ic. Our Bash startup hands control to
+  # Fish, which would discard that command, so the GUI must start with Fish.
+  herdrApp = pkgs.symlinkJoin {
+    name = "herdr-app-${agentPackages.herdr-app.version}";
+    paths = [ agentPackages.herdr-app ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram "$out/bin/herdr-app" --set SHELL ${pkgs.fish}/bin/fish
+    '';
+    meta = agentPackages.herdr-app.meta;
+  };
   # Local improvements for Herdr 0.9.3: separate inactive space backgrounds
   # and a readable unknown-status marker when using symbol indicators.
-  herdrPackage = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr.overrideAttrs (old: {
+  herdrPackage = agentPackages.herdr.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [
       ./inactive-space-background.patch
       ./status-symbols.patch
@@ -497,6 +509,8 @@ let
         herdrPlusProjects);
 in
 {
+  imports = [ ./siga ];
+
   assertions = [
     {
       assertion = builtins.isAttrs (builtins.fromTOML (builtins.readFile herdrConfig));
@@ -572,6 +586,12 @@ in
       ${herdrPackage}/bin/herdr integration uninstall kimi
   '';
 
-  home.packages = [ herdrPackage herdrReviewr pkgs.sshs ] ++ herdrSessionPackages;
+  home.packages = [
+    herdrPackage
+    herdrApp
+    agentPackages.herdr-core
+    herdrReviewr
+    pkgs.sshs
+  ] ++ herdrSessionPackages;
 
 }

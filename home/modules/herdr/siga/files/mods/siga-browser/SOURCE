@@ -1,0 +1,3 @@
+Adapted from DeevsDeevs/deevs-herdr-kit (MIT)
+https://github.com/DeevsDeevs/deevs-herdr-kit/tree/fd9561cfd110b06b864085e9de83ff8f95320a6b/agent-browser
+Changes: local SIGA sessions only; minimal browser chrome; viewport resizing; no external-browser action or remote discovery.

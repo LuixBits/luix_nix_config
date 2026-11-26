@@ -124,6 +124,9 @@
           openlinkhub-emergency = pkgs.callPackage ./hosts/features/corsair-cooling/emergency.nix { };
         }
         // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          dev-vm = pkgs.callPackage ./hosts/dev-vm/launcher.nix {
+            vm = inputs.self.nixosConfigurations.dev-vm.config.system.build.vm;
+          };
           strata = pkgs.callPackage ./hosts/features/strata/package.nix { };
           strata-compare = pkgs.callPackage ./hosts/features/strata/comparison.nix { };
           opencode-local = pkgs.callPackage ./hosts/features/strata/client-package.nix { };
@@ -149,6 +152,12 @@
       nixosModules.strata = import ./hosts/features/strata;
 
       nixosConfigurations = {
+        dev-vm = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = { inherit inputs; };
+          modules = [ ./hosts/dev-vm ];
+        };
+
         pc = mkHost {
           hostModule = ./hosts/pc;
           homeHost = ./home/hosts/pc.nix;
