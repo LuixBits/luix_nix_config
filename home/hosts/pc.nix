@@ -1,5 +1,20 @@
-{ inputs, pkgs, ... }:
+{ inputs, lib, pkgs, ... }:
 let
+  codex = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex;
+  # Herdr bootstraps some panes by absolute path and restores others via PATH.
+  # Both routes use this package. Later CLI overrides still take precedence.
+  herdrAwareCodex = pkgs.symlinkJoin {
+    name = "${codex.name}-herdr";
+    paths = [ codex ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram "$out/bin/codex" --run 'if [ "''${HERDR_ENV:-}" = 1 ]; then
+        set -- -c model=gpt-6.2-astra "$@"
+      fi'
+    '';
+    inherit (codex) meta;
+  };
+
   # The pinned Blender/ROCm packages otherwise collide through LLVM 19/22.
   # Keep the verified workaround local to Blender, never in the session env.
   # https://github.com/NixOS/nixpkgs/issues/530702
@@ -26,6 +41,7 @@ in
     ../modules/prismlauncher
   ];
 
+  programs.codex.package = lib.mkForce herdrAwareCodex;
   luix.spatialInputDevelopment.enable = true;
 
   # SpaceMouse daemon at login, Niri and Herdr sessions registered by themselves.

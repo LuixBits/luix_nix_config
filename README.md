@@ -145,6 +145,9 @@ Nix if you want a different persistent model; a local picker choice can be
 overwritten by the next rebuild. Claude's model choice stays in its user
 settings.
 
+On `pc`, Codex launched inside Herdr defaults to `gpt-6.2-astra` with
+`medium` reasoning. Explicit command-line model and effort choices take precedence.
+
 ## Graphify code indexes
 
 The programming module installs Graphify 0.9.48, `graphify-project` and
