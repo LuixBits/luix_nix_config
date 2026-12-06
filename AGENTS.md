@@ -34,6 +34,22 @@
   `graphify-project update .` before handoff. Do not treat a successful graph
   refresh as a substitute for Nix validation.
 
+## Recurring Fractal Scape headset playback crackle
+
+Read the [Fractal playback investigation](home/modules/audio/README.md#2026-12-02-fractal-scape-headset-playback-crackle)
+before repeating tests. Luix heard the crackle through direct PipeWire at
+48 kHz and through raw ALSA at both 48 and 96 kHz. Luix has already tried
+moving the receiver between the dock and PC repeatedly. On the evening of
+December 2, the receiver disconnected five times in under six minutes
+and returned at 12 Mbit/s each time.
+At the first disconnect Luix confirmed everything was untouched. Compare
+fresh symptoms with the kernel timestamps on the Fractal port before
+repeating tests. Pinning Fractal capture to 16 kHz kept the dongle connected
+for about half an hour on the TS4. Playback packets still failed there at
+both 24 and 16 bits. Luix heard clean wireless audio on direct PC port
+`3-7` before the dongle firmware update.
+Warn Luix before playing any test tone.
+
 ## Recurring Samson Q9U microphone failures
 
 - On 2026-11-13, Wave:3 signal repeatedly stopped in EasyEffects/OBS and

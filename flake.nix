@@ -33,6 +33,9 @@
     noctalia.url = "github:noctalia-dev/noctalia-shell";
     noctalia.inputs.nixpkgs.follows = "nixpkgs-unstable";
 
+    # Luciole's release flake pins its graphics dependencies.
+    luciole.url = "github:noctalia-dev/luciole/v1.0.0";
+
     # Daily updates for Codex, Claude Code, Kimi Code, and Herdr. Keep the
     # provider's own nixpkgs so packages match its tested builds and binary cache.
     llm-agents.url = "github:numtide/llm-agents.nix";

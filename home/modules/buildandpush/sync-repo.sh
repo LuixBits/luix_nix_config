@@ -39,10 +39,13 @@ check_repo_ready() {
 
 check_incoming_paths() {
   local dir="$1" upstream="$2" local_path incoming_path
+  shift 2
   local -a local_paths incoming_paths
   # Include ignored files in the collision check, but never put them (possibly
   # credentials or large build outputs) into Git's object database.
   mapfile -d '' -t local_paths < <(git_repo "$dir" ls-files --others -z)
+  # Git lists intent-to-add paths in the index, not in ls-files --others.
+  local_paths+=("$@")
   mapfile -d '' -t incoming_paths < <(git_repo "$dir" diff --no-renames --name-only --diff-filter=A -z HEAD "$upstream")
   for local_path in "${local_paths[@]}"; do
     local_path="${local_path%/}"
@@ -56,6 +59,15 @@ check_incoming_paths() {
       fi
     done
   done
+}
+
+restore_intent_to_add() {
+  local dir="$1"
+  shift
+  if (( $# > 0 )); then
+    # A path may have been force-marked or become ignored after the rebase.
+    git_repo "$dir" --literal-pathspecs add --force --intent-to-add -- "$@" || return 1
+  fi
 }
 
 sync_flake_repo() {
@@ -84,7 +96,14 @@ sync_flake_repo() {
     error "Fetch failed for $dir. Local files are unchanged; build cancelled."
     return 1
   fi
-  check_incoming_paths "$dir" "$upstream" || return 1
+
+  local -a intent_paths=()
+  # In an index-to-worktree diff, only present intent-to-add files become
+  # additions when Git treats those index entries as invisible.
+  mapfile -d '' -t intent_paths < <(git_repo "$dir" diff --no-renames \
+    --ita-invisible-in-index --diff-filter=A --name-only -z)
+  wait "$!" || return 1
+  check_incoming_paths "$dir" "$upstream" "${intent_paths[@]}" || return 1
 
   original_head="$(git_repo "$dir" rev-parse HEAD)" || return 1
   backup_ref="refs/buildall-backups/$(date -u +%Y%m%dT%H%M%SZ)-$$-$RANDOM"
@@ -92,12 +111,27 @@ sync_flake_repo() {
   info "Recovery snapshot: $backup_ref/head"
   stash_oid=""
 
-  if [[ -n "$(git_repo "$dir" status --porcelain=v1 --untracked-files=all)" ]]; then
+  # Git stash cannot save a present intent-to-add entry. Temporarily remove
+  # only its index marker so regular stash handling sees an untracked path.
+  if (( ${#intent_paths[@]} > 0 )); then
+    printf '%s\0' "${intent_paths[@]}" | git_repo "$dir" update-index --force-remove -z --stdin || return 1
+  fi
+
+  local dirty_status
+  if ! dirty_status="$(git_repo "$dir" status --porcelain=v1 --untracked-files=all)"; then
+    restore_intent_to_add "$dir" "${intent_paths[@]}"
+    return 1
+  fi
+  if [[ -n "$dirty_status" ]]; then
     previous_stash="$(git_repo "$dir" rev-parse --verify refs/stash 2>/dev/null || true)"
     info "Saving staged, unstaged, and untracked changes before sync..."
-    git_repo "$dir" stash push --include-untracked --message "buildall backup $backup_ref" || return 1
+    if ! git_repo "$dir" stash push --include-untracked --message "buildall backup $backup_ref"; then
+      restore_intent_to_add "$dir" "${intent_paths[@]}"
+      return 1
+    fi
     stash_oid="$(git_repo "$dir" rev-parse --verify refs/stash)" || return 1
     if [[ "$stash_oid" == "$previous_stash" ]]; then
+      restore_intent_to_add "$dir" "${intent_paths[@]}"
       error "Git could not snapshot the local changes. Sync cancelled."
       return 1
     fi
@@ -125,6 +159,7 @@ sync_flake_repo() {
         return 1
       fi
     fi
+    restore_intent_to_add "$dir" "${intent_paths[@]}" || return 1
     error "Git integration failed. Original checkout restored; build cancelled."
     return 1
   fi
@@ -142,7 +177,9 @@ sync_flake_repo() {
       error "Local edits need conflict resolution. Remote commits and merge results are kept in $dir."
       error "Resolve conflicts, git add the resolved files, then rerun buildall. No rebuild or push was attempted."
       error "All original local edits (including untracked files) remain in $backup_ref/worktree."
+      restore_intent_to_add "$dir" "${intent_paths[@]}"
       return 1
     fi
   fi
+  restore_intent_to_add "$dir" "${intent_paths[@]}"
 }

@@ -142,6 +142,8 @@ class SyncRepoTests(unittest.TestCase):
         self.git(self.local, "add", "config.nix")
         config.write_text(config.read_text() + "# unstaged\n")
         (self.local / "untracked.txt").write_text("keep me\n")
+        (self.local / "pending.nix").write_text("# intent-to-add\n")
+        self.git(self.local, "add", "-N", "pending.nix")
         index = self.git(self.local, "diff", "--cached", "--binary").stdout
         unstaged = self.git(self.local, "diff", "--binary").stdout
         self.advance_remote("notes.txt", "remote committed choice\n")
@@ -151,6 +153,7 @@ class SyncRepoTests(unittest.TestCase):
         self.assertEqual(self.git(self.local, "diff", "--cached", "--binary").stdout, index)
         self.assertEqual(self.git(self.local, "diff", "--binary").stdout, unstaged)
         self.assertEqual((self.local / "untracked.txt").read_text(), "keep me\n")
+        self.assertEqual((self.local / "pending.nix").read_text(), "# intent-to-add\n")
         self.assertFalse((self.local / ".git/rebase-merge").exists())
         self.assertTrue(self.worktree_backup())
 
@@ -199,6 +202,54 @@ class SyncRepoTests(unittest.TestCase):
         self.assert_ok(self.sync())
         self.assertEqual(self.git(self.local, "diff", "--cached", "--binary").stdout, index)
         self.assertEqual(self.git(self.local, "diff", "--binary").stdout, unstaged)
+
+    def test_intent_to_add_files_are_saved_with_untracked_files_and_remarked(self):
+        pending = "-pending\nconfig.nix"
+        (self.local / pending).write_bytes(b"# local Nix config\n")
+        (self.local / "empty.nix").touch()
+        self.git(self.local, "add", "-N", "--", pending, "empty.nix")
+        (self.local / "staged.nix").write_text("# staged addition\n")
+        self.git(self.local, "add", "staged.nix")
+        before = self.git(self.local, "diff", "--ita-invisible-in-index", "--binary").stdout
+        self.advance_remote()
+
+        self.assert_ok(self.sync())
+
+        self.assertEqual(self.git(self.local, "diff", "--ita-invisible-in-index", "--binary").stdout, before)
+        self.assertEqual((self.local / pending).read_bytes(), b"# local Nix config\n")
+        self.assertEqual((self.local / "empty.nix").read_bytes(), b"")
+        backup = self.worktree_backup()
+        self.assertEqual(self.git(self.local, "show", f"{backup}^3:{pending}", text=False).stdout,
+                         b"# local Nix config\n")
+        self.assertEqual(self.git(self.local, "show", f"{backup}^2:staged.nix").stdout,
+                         "# staged addition\n")
+
+    def test_incoming_path_collision_with_intent_to_add_is_reported_before_stashing(self):
+        (self.local / "new.nix").write_text("# local\n")
+        self.git(self.local, "add", "-N", "new.nix")
+        before = self.git(self.local, "status", "--short").stdout
+        self.advance_remote("new.nix", "# upstream\n")
+
+        result = self.sync()
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("overlaps local", result.stderr)
+        self.assertEqual(self.git(self.local, "status", "--short").stdout, before)
+        self.assertEqual((self.local / "new.nix").read_text(), "# local\n")
+        self.assertEqual(self.backups(), [])
+
+    def test_ignored_intent_to_add_stays_local_without_a_stash(self):
+        (self.local / ".git/info/exclude").write_text("private.nix\n")
+        (self.local / "private.nix").write_text("# private\n")
+        self.git(self.local, "add", "-fN", "private.nix")
+        before = self.git(self.local, "status", "--short").stdout
+        self.advance_remote()
+
+        self.assert_ok(self.sync())
+
+        self.assertEqual(self.git(self.local, "status", "--short").stdout, before)
+        self.assertEqual((self.local / "private.nix").read_text(), "# private\n")
+        self.assertEqual(self.git(self.local, "stash", "list").stdout, "")
 
     def test_local_commit_is_rebased_with_dirty_changes_preserved(self):
         (self.local / "committed.txt").write_text("local commit\n")

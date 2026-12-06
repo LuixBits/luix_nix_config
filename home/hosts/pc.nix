@@ -15,6 +15,12 @@ let
     inherit (codex) meta;
   };
 
+  # The stable ChatGPT package is macOS-only. The pinned unstable package includes Linux.
+  desktopPkgs = import inputs.nixpkgs-unstable {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    config.allowUnfree = true;
+  };
+
   # The pinned Blender/ROCm packages otherwise collide through LLVM 19/22.
   # Keep the verified workaround local to Blender, never in the session env.
   # https://github.com/NixOS/nixpkgs/issues/530702
@@ -54,12 +60,15 @@ in
     integrations.herdr.socket = "/home/luix/.config/herdr/sessions/herdr-luix/herdr.sock";
   };
   luix.simracing.enable = true;
+  # Godot-MCP editor addon for Lowbank. Its downloaded server needs nix-ld (hosts/features/nix-ld.nix).
+  luix.godot.dotnet.enable = true;
 
   # Native Wayland corrupts Firefox's chrome texture cache on this GPU,
   # hiding tab titles, URL text, and bookmark labels. XWayland renders it correctly.
   home.sessionVariables.MOZ_ENABLE_WAYLAND = "0";
 
   home.packages = with pkgs; [
+    desktopPkgs.chatgpt
     protonup-qt
     # Star Citizen production: HIP rendering and the licensed Fusion/Fairlight suite.
     blenderForVideo
