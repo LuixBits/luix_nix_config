@@ -55,6 +55,8 @@ in
     context = ''
       # User-specific rules
 
+      Before handing off a long task, use the post-task-review skill.
+
       ## Commit messages
 
       - Format commit subjects as `[App] Plain text description`.

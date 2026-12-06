@@ -1,4 +1,103 @@
-# Samson Q9U audio recovery
+# Audio troubleshooting
+
+## 2026-12-02 Fractal Scape headset playback crackle
+
+Luix heard crackling on every sound from the Fractal Scape, including a tone
+played directly to the headset through ALSA. That test bypassed PipeWire,
+EasyEffects and Noctalia. The cause remains open. Luix also reported the same
+symptom with other headsets and had already tried moving the receiver between
+the dock and the PC several times. The listening tests below all used the
+Fractal on the CalDigit TS4.
+
+### USB connection
+
+The TS4 front USB-C port connected to the Elgato hub's upstream port marked
+with a laptop and 65 W. Linux saw the Stream Deck + (`0fd9:0084`) at
+`5-1.1.4.2` behind the Elgato hub. It saw the Fractal Scape Dongle
+(`36bc:0001`, ALSA `hw:Dongle,0`) on a separate TS4 branch at
+`5-1.1.2.4`, on AMD xHCI controller `0000:56:00.0`. The receiver logged
+`usb_set_interface failed (-71)` at plug-in, then registered at 12 Mbit/s.
+The kernel logged no new USB errors during the listening tests.
+
+### Completed playback checks
+
+| Playback path | What we observed |
+| --- | --- |
+| Legion TD 2 through EasyEffects to the Fractal | At 48 kHz with a 2,048-frame PipeWire quantum, `pw-top` showed zero errors over 30 seconds. After aligning the two digital sink monitors by one block, all 593,920 samples matched, with no clipping. |
+| PipeWire directly to the Fractal, 48 kHz | Luix heard the steady 440 Hz tone crackle. An earlier targeted stream still went through EasyEffects, so we disabled autoconnect and verified both channels linked directly to the headset for this test. |
+| Raw ALSA at 48 kHz | Luix heard the crackle with both packed 24-bit (`S24_3LE`) and 16-bit (`S16_LE`) stereo playback. |
+| Raw ALSA at 96 kHz, 16-bit stereo | Luix heard the crackle. ALSA reported 96 kHz, but the five-second player timed out. |
+
+A separate silent ALSA test measured the playback pointer over 3.2 seconds
+at each rate. With 48, 96 and 48 kHz requested in sequence, it advanced at
+48,004, 69,157 and 48,025 frames/s respectively. At 96 kHz the buffer held
+at least 9,120 of 9,600 frames and ALSA reported no write errors. The slow
+pointer at 96 kHz is unexplained. Its connection to the audible 48 kHz
+crackle is also unknown.
+
+The test streams ended, the original routes and game mute state were
+restored, and packed 24-bit playback at 48 kHz was verified again. The
+evening investigation below measured packet delivery at the receiver's
+playback endpoint (`0x01 OUT`). Give Luix advance notice before playing
+another listening test.
+
+### Evening recurrence after reboot, 2026-12-02
+
+Playback sounded clean for the first few minutes after boot. Luix confirmed
+the receiver was already connected and untouched when the crunch returned.
+Between 19:33 and 19:37 the kernel recorded three disconnect sequences on the Fractal's port
+(`5-1.1.2.4`). All times are local (CET).
+
+| Time | What the kernel and audio services recorded |
+| --- | --- |
+| 19:28:01 | The receiver registered as a high-speed USB device at boot. |
+| 19:33:34–19:33:36 | The receiver disconnected. Within 2 ms PipeWire reported `No such device` on capture and playback. On the same port, USB ID `0e8d:0003` appeared briefly, followed by the Fractal ID `36bc:0001`. High-speed setup failed, then the receiver returned at full speed (12 Mbit/s). |
+| 19:34:49–19:34:52 and 19:36:14–19:36:16 | The same port repeated the disconnect, temporary ID, failed high-speed setup and full-speed reconnect. No other USB port logged a disconnect during these events. |
+
+All three high-speed retries logged a 48 kHz setup error on the **capture**
+endpoint (`0x81`), a HID error (`-71`) and a failed playback interface
+selection (`-19`). After reconnect, ALSA showed 48 kHz stereo playback
+running. The new PipeWire headset node showed zero errors when sampled,
+and all four audio services had zero automatic restarts.
+
+Two more disconnect sequences started at 19:37:20 and 19:39:05. At about
+19:40 the Fractal microphone was switched live to its supported 16 kHz
+voice mode. With stereo playback still at 48 kHz the receiver stayed on
+the same USB address until Luix moved it at 20:10:57. Luix still heard
+crackle. The PC WirePlumber configuration pins only the dongle's capture
+rate to preserve this workaround.
+
+### USB playback packet measurements and direct-port comparison
+
+During ordinary playback, a 12-second kernel trace on the TS4 counted 29
+incomplete packets out of 11,990 at the Fractal playback endpoint. Of the
+288 bytes due per packet, 13 packets carried only 188 bytes and 16 carried
+zero. All 2,248 transfer groups reported success. The failures appeared
+in the individual packet descriptors (`-EXDEV`). Switching to 16-bit
+stereo reduced the packet size to 192 bytes, but 27 of 11,995 packets
+still came up short in a second 12-second trace.
+
+Luix moved only the wireless dongle to rear port `3-7` on controller
+`0000:54:00.0`. High-speed initialization timed out, then the receiver
+registered at 12 Mbit/s. Luix reported clean wireless playback on this
+port **before** the firmware update, with dongle firmware 03.18.00.
+Luix also reported clean audio on a laptop. The TS4 path on this PC is
+implicated. The comparison does not isolate its USB-C socket, controller,
+cable or hub as the specific cause.
+
+Fractal Adjust Pro reported error `0-3` during dongle firmware transfer
+on the TS4, including a retry with both audio streams closed. The official
+updater completed on direct PC port `3-7`. The dongle rebooted and its USB
+revision changed from `0318` to `0321`, matching the offered firmware
+03.21.00. The headset itself remained wireless on 03.30.00. Discord's
+stereo output returned to the Fractal and its microphone input returned via
+EasyEffects. ALSA verified 48 kHz playback and 16 kHz capture.
+After the receiver finished reconnecting at 20:17:57, the kernel logged
+no further receiver disconnect through 20:27:29. Controller `54:00.0`
+logged one buffer overrun for slot 8, endpoint 2 at 20:21:54. Its
+association with the headset was unverified. The direct-port packet
+comparison still needs a capture because local administrator authentication
+timed out. The clean listening report above predates the firmware update.
 
 ## 2026-11-13 Wave:3 silent capture and disconnected EasyEffects
 
