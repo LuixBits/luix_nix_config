@@ -6,9 +6,9 @@ inference runtime; the normal and abliterated Qwen checkpoints are the models.
 An abliterated checkpoint changes refusal behavior. That does not establish
 better coding or security-review accuracy.
 
-The PC configuration imports this module and enables both variants. It replaces
-the old Ollama service; existing Ollama data is retained. The default profile is
-`normal`. The PC configuration requests a 64K context for Hermes compatibility
+Strata is disabled in the PC configuration. When enabled, the PC installs both
+variants and starts the `normal` profile at boot. Existing Ollama data is retained.
+The PC configuration requests a 64K context for Hermes compatibility
 (the initial validated deployment used 32K). Both use int8 KV cache, 15 CPU workers on this PC, 3 GiB
 of VRAM reserve, and at least 8 GiB of RAM headroom when sizing the resident
 expert cache. A systemd limit caps each service at 50 GiB of RAM. Adjust context
