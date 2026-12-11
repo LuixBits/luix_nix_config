@@ -15,6 +15,31 @@ let
     inherit (codex) meta;
   };
 
+  # Temporary side-by-side build until llm-agents packages Codex 0.177.1 or newer.
+  codexAstra = pkgs.stdenvNoCC.mkDerivation rec {
+    pname = "codex-astra";
+    version = "0.177.1";
+
+    src = pkgs.fetchurl {
+      url = "https://github.com/openai/codex/releases/download/rust-v${version}/codex-package-x86_64-unknown-linux-musl.tar.gz";
+      hash = "sha256-rd3aVOSGpB44twB3HUuw2hodUcx3orV9vQ6/sI8Gq/M=";
+    };
+
+    sourceRoot = ".";
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    dontBuild = true;
+    dontFixup = true;
+    installPhase = ''
+      runHook preInstall
+      mkdir -p "$out/libexec/codex-astra" "$out/bin"
+      cp -R bin codex-package.json codex-path codex-resources "$out/libexec/codex-astra/"
+      makeWrapper "$out/libexec/codex-astra/bin/codex" "$out/bin/codex-astra"
+      runHook postInstall
+    '';
+
+    meta.mainProgram = "codex-astra";
+  };
+
   # The stable ChatGPT package is macOS-only. The pinned unstable package includes Linux.
   desktopPkgs = import inputs.nixpkgs-unstable {
     inherit (pkgs.stdenv.hostPlatform) system;
@@ -68,6 +93,8 @@ in
   home.sessionVariables.MOZ_ENABLE_WAYLAND = "0";
 
   home.packages = with pkgs; [
+    codexAstra
+    desktopPkgs.antigravity-ide
     desktopPkgs.chatgpt
     protonup-qt
     # Star Citizen production: HIP rendering and the licensed Fusion/Fairlight suite.

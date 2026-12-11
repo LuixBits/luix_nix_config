@@ -85,6 +85,9 @@ in
   };
 
   home.packages = with pkgs; [
+    aiPackages.antigravity-cli
+    aiPackages.gemini-cli
+    aiPackages.opencode
     bubblewrap
     dbeaver-bin
     gcc

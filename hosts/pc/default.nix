@@ -27,27 +27,21 @@
 
   # Calls and games share this desktop's audio graph. Small playback requests
   # previously drove HDMI at 256 frames while Q9U capture ran at 1024 frames.
-  # Prefer timing margin under game load over minimum monitoring latency.
+  # Keep the graph floored at 1024 frames (21.33 ms at 48 kHz) to match both
+  # the shared Q9U rule and OBS's 1024-frame mixer; 2048 frames (42.67 ms) left
+  # zero margin against OBS's 42 ms initial PulseAudio capture buffer.
   services.pipewire.extraConfig = {
     pipewire."60-desktop-audio-buffering"."context.properties" = {
       "default.clock.rate" = 48000;
-      "default.clock.quantum" = 2048;
-      "default.clock.min-quantum" = 2048;
+      "default.clock.quantum" = 1024;
+      "default.clock.min-quantum" = 1024;
     };
     pipewire-pulse."60-desktop-audio-buffering"."pulse.properties" = {
-      "pulse.min.req" = "2048/48000";
-      "pulse.min.frag" = "2048/48000";
-      "pulse.min.quantum" = "2048/48000";
+      "pulse.min.req" = "1024/48000";
+      "pulse.min.frag" = "1024/48000";
+      "pulse.min.quantum" = "1024/48000";
     };
   };
-
-  # Override the shared Q9U rule's 1024-frame forced quantum on this desktop.
-  services.pipewire.wireplumber.extraConfig."52-pc-q9u-buffering"."monitor.alsa.rules" = [
-    {
-      matches = [ { "node.name" = "~alsa_input.usb-Samson_Technologies_Samson_Q9U_.*"; } ];
-      actions.update-props."node.force-quantum" = 2048;
-    }
-  ];
 
   # The Scape receiver repeatedly disconnected during duplex playback with
   # 48 kHz capture. Its 16 kHz voice mode kept the receiver on the bus.
@@ -92,7 +86,7 @@
   '';
 
   services.strata = {
-    enable = true;
+    enable = false;
     models = [
       "normal"
       "abliterated"

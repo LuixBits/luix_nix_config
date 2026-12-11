@@ -1,5 +1,52 @@
 # Audio troubleshooting
 
+## 2026-12-11 OBS periodic digital-silence dropouts at 2048-frame quantum
+
+`godot_narration.mkv` (recorded 2026-12-11 `12:54:53–14:13:39`, paused
+`13:08:20–13:58:11` in OBS `32.1.2` with profile `LuixBits`) contained four
+brief digital-silence (`-240 dBFS`) dropout clusters lasting 1–4 PipeWire
+quanta (`42.7–170.7 ms`). No clipping (`-9.4 dBFS` peak, `-30.2 LUFS`),
+Matroska timestamp gaps, kernel USB errors, or PipeWire/ALSA xruns were found.
+
+### Measurements and cause
+
+- The four clusters landed every `~348.5 s` of wall-clock time (`05:08–05:09`,
+  `10:57–10:58`, `19:11` across the pause at `10 × 348.46 s`, and `25:00`).
+- Dropout edges fell to `-240 dBFS` within `~3 ms`, ruling out upstream drops
+  before EasyEffects' 75 Hz Butterworth high-pass filter.
+- Measured hardware crystal rates were `48,005.48 Hz` (`+114.1 ppm`) on the
+  Samson Q9U (`card3`) and `47,999.58 Hz` (`-8.8 ppm`) on BenQ HDMI (`card1`),
+  giving a `2048 / 5.90 Hz ≈ 347.1 s` beat period. Earlier OBS recordings on
+  2026-12-09 (HDMI) and 2026-12-06 (Fractal Scape at `-50.4 ppm`, beat
+  `~257.6 s`) showed matching periodic dropouts, and OBS logs recorded
+  `adding N milliseconds of audio buffering` on the same lattice for both
+  `Desktop Audio` and `Mic/Aux`.
+- Two passive `ffmpeg -f pulse -i easyeffects_source` captures (`160 s` and
+  `130 s`) spanning predicted clock-phase crossings had zero dropouts and zero
+  `pw-top` errors across all nodes.
+- `hosts/pc/default.nix` pinned PipeWire, `pipewire-pulse`, and Q9U to `2048`
+  frames (`42.67 ms`), leaving zero margin against OBS's `1024`-frame
+  (`21.33 ms`) audio mixer and `42 ms` initial PulseAudio capture buffer while
+  OBS also kept a muted `Desktop Audio` (`pulse_output_capture`) source open on
+  a separate clock domain (`card1`) in the shared `SC-Recording` collection.
+
+### Configuration changes
+
+- `hosts/pc/default.nix`: lowered `60-desktop-audio-buffering` (`pipewire` and
+  `pipewire-pulse`) from `2048` to `1024` frames (`21.33 ms`), still preventing
+  earlier `256`-frame game playback requests, and removed `52-pc-q9u-buffering`
+  so the shared `1024`-frame Q9U rule (`api.alsa.headroom = 2048`,
+  `node.force-quantum = 1024`) in `hosts/features/audio.nix` applies
+  consistently.
+- `home/modules/applications/default.nix`: switched from plain `obs-studio` to
+  `programs.obs-studio` with `obs-studio-plugins.obs-pipewire-audio-capture` so
+  OBS can capture audio natively over PipeWire instead of `pipewire-pulse`.
+
+Post-rebuild verification is still pending: after switching, restarting
+PipeWire/OBS, and optionally moving OBS audio inputs to native PipeWire (or
+disabling unused `Desktop Audio` for narration-only scenes), confirm a ≥7 min
+OBS test recording across at least one clock-phase crossing has zero dropouts.
+
 ## 2026-12-02 Fractal Scape headset playback crackle
 
 Luix heard crackling on every sound from the Fractal Scape, including a tone

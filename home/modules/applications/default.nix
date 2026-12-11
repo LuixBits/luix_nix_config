@@ -78,7 +78,6 @@ in
     impression
     libreoffice
     nautilus
-    obs-studio
     obsidian
     qpwgraph
     qownnotes
@@ -96,6 +95,13 @@ in
     picard
     termsonic
   ];
+
+  programs.obs-studio = {
+    enable = true;
+    plugins = [
+      pkgs.obs-studio-plugins.obs-pipewire-audio-capture
+    ];
+  };
 
   xdg.mimeApps = {
     enable = true;
