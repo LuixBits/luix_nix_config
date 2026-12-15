@@ -33,7 +33,7 @@ does not prove login or successful inference. Never collect login tokens in chat
 
 Game covers server/client/protocol/content; Web covers frontend/backend/accounts;
 Review provides independent review; Control holds the guide, board and shell.
-All work areas offer Codex, Kimi, Claude, OpenCode Local, Hermes Local and Devin.
+All work areas offer Codex, Kimi, OpenCode Local, Hermes Local and Devin.
 Choose by task and available provider, without an unmeasured quality ranking.
 
 Read AGENTS.md, Agent.md, the complete SESSION-HANDOFF.md and component guidance
@@ -61,7 +61,7 @@ Inspect the diff/tests, then commit intended files in the implementer's checkout
 with `[Flyff] Description`. Give a different agent the exact commit hash and review
 scope. Shared Git objects make `git show COMMIT` available everywhere. The review
 checkout is not automatically at that version: verify it is clean before switching
-for tests/source inspection. Never reset unfinished work. Codex/Kimi/Claude/OpenCode
+for tests/source inspection. Never reset unfinished work. Codex/Kimi/OpenCode
 review tabs use native read-only/plan modes; Devin and Hermes retain normal
 permissions and rely on review instructions.
 

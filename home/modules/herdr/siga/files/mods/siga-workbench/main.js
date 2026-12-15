@@ -3,9 +3,9 @@ import { h_flex, v_flex } from "gpui-base";
 import { theme, settings, spaces, agents, props, layout, run, home, appHome, readTextFile, exec, notify, shared, setShared } from "herdr";
 
 export const DEFAULT_WORKSPACES = [
-  { name: "Webshop", category: "work", folder: "~/siga/webshop", tabs: ["nvim", "codex", "claude", "cli"] },
-  { name: "Roiguard", category: "work", folder: "~/siga/roiguard", tabs: ["nvim", "codex", "claude", "cli"] },
-  { name: "Checkout", category: "work", folder: "~/siga/webshop/src/html/vue-apps/checkout", tabs: ["nvim", "codex", "claude", "cli"] },
+  { name: "Webshop", category: "work", folder: "~/siga/webshop", tabs: ["nvim", "codex", "cli"] },
+  { name: "Roiguard", category: "work", folder: "~/siga/roiguard", tabs: ["nvim", "codex", "cli"] },
+  { name: "Checkout", category: "work", folder: "~/siga/webshop/src/html/vue-apps/checkout", tabs: ["nvim", "codex", "cli"] },
   { name: "Nix Config", category: "system", folder: "~/luix_nix_config", tabs: ["nvim", "codex", "cli"] },
   { name: "Notes", category: "knowledge", folder: "~/notes", tabs: ["nvim", "codex"] },
 ];
@@ -137,7 +137,7 @@ export default class SigaWorkbench extends View {
       .when(!collapsed, el => el.child(div().px(14).py(9).border_t(1).border_color(t.border)
         .child(h_flex().id("siga-setup").h(32).gap(8).px(10).items_center().justify_center().rounded(2)
           .bg(dark ? "#A2C62B" : "#0070A4").text_color(dark ? "#0E1316" : "#FFFFFF").text_size(14).font_semibold()
-          .cursor_pointer().tooltip("Create missing Nvim, Codex, Claude and CLI tabs in the configured project folders")
+          .cursor_pointer().tooltip("Create missing Nvim, Codex and CLI tabs in the configured project folders")
           .on_click((_event, cx) => this.prepare(cx)).child(icon("plus"))
           .child(this.preparing ? "Preparing workspaces…" : "Set up workspaces"))));
   }

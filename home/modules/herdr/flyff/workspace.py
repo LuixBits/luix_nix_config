@@ -16,7 +16,7 @@ import urllib.request
 
 ROOT = Path(os.environ.get('FLYFF_WORKSPACE_ROOT', str(Path.home() / 'projects/flyff-agents')))
 SESSION = 'herdr-flyff'
-AGENTS = {'codex': 'Codex', 'kimi': 'Kimi', 'claude': 'Claude',
+AGENTS = {'codex': 'Codex', 'kimi': 'Kimi',
           'opencode': 'OpenCode Local', 'hermes': 'Hermes Local', 'devin': 'Devin'}
 AREAS = {'game': ('Game - Server and Client', ['server', 'client', 'content', 'gameplay', 'database', 'server-integration']),
          'web': ('Web - Frontend and Backend', ['website', 'commerce']),
@@ -124,8 +124,6 @@ def native_command(area, agent, env):
         return ['codex', '--no-daemon', '-s', 'read-only' if review else 'workspace-write', '-a', 'on-request']
     if agent == 'kimi':
         return ['kimi', *(['--plan'] if review else [])]
-    if agent == 'claude':
-        return ['claude', '--permission-mode', 'plan' if review else 'default']
     if agent == 'opencode':
         return ['opencode-local', *(['--agent', 'plan'] if review else [])]
     if agent == 'devin':
@@ -344,8 +342,6 @@ def launch_command(t, env):
         # Current Kimi 2.x has no initial interactive-prompt flag. Herdr delivers
         # the prompt after its TUI reaches an idle state (see deliver()).
         return ['kimi', *(['--plan'] if review else [])]
-    if agent == 'claude':
-        return ['claude', '--permission-mode', 'plan' if review else 'default', prompt]
     if agent == 'opencode':
         return ['opencode-local', *(['--agent', 'plan'] if review else []), '--prompt', prompt]
     if agent == 'hermes':
@@ -388,6 +384,8 @@ def run_task(task):
     t = load_task(task)
     if t['state'] == 'released':
         raise RuntimeError('Task was released; create a new assignment')
+    if t['agent'] not in AGENTS:
+        raise ValueError(f"Saved task {task} uses an agent that is no longer configured: {t['agent']}")
     with ExitStack() as stack:
         stack.enter_context(lock('task-' + task))
         if t['agent'] in ('opencode', 'hermes'):

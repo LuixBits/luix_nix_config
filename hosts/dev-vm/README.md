@@ -1,7 +1,7 @@
 # NixOS development VM
 
 A persistent QEMU/KVM guest named `dev-vm`, with Xfce, Firefox, Git,
-Neovim, VS Code, Codex CLI, and Claude Code. It has 4 vCPUs, 8 GiB RAM,
+Neovim, VS Code, and Codex CLI. It has 4 vCPUs, 8 GiB RAM,
 and a sparse 40 GiB disk. The desktop logs in as `luiz`; `sudo` needs no
 password. SSH accepts only the VM's dedicated key. Screen locking is disabled
 because the guest account has no login password.
@@ -34,8 +34,7 @@ host's Nix store as its base, with guest changes in a persistent overlay on
 the virtual disk; this is not a standalone portable disk image. The host home
 directory and AI credentials are not mounted into the guest.
 
-Open a terminal inside the VM and run `codex login` and `claude auth login`
-to sign in using Firefox. Git's initial identity matches the host's configured
+Open a terminal inside the VM and run `codex login` to sign in using Firefox. Git's initial identity matches the host's configured
 name and email; Git hosting credentials and SSH keys must be configured inside
 the guest as needed. Packages follow this repository's locked Nix inputs.
 

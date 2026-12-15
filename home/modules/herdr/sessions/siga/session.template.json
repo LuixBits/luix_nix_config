@@ -8,14 +8,12 @@
       "public_pane_numbers": {
         "1": 1,
         "2": 2,
-        "4": 3,
         "3": 4
       },
       "next_public_pane_number": 5,
       "public_tab_numbers": [
         1,
         2,
-        3,
         4
       ],
       "next_public_tab_number": 5,
@@ -49,20 +47,6 @@
           "root_pane": 2
         },
         {
-          "custom_name": "Roiguard Claude",
-          "layout": {
-            "Pane": 4
-          },
-          "panes": {
-            "4": {
-              "cwd": "@HOME@/siga/roiguard"
-            }
-          },
-          "zoomed": false,
-          "focused": 4,
-          "root_pane": 4
-        },
-        {
           "custom_name": "Roiguard CLI",
           "layout": {
             "Pane": 3
@@ -86,14 +70,12 @@
       "public_pane_numbers": {
         "5": 1,
         "6": 2,
-        "8": 3,
         "7": 4
       },
       "next_public_pane_number": 5,
       "public_tab_numbers": [
         1,
         2,
-        3,
         4
       ],
       "next_public_tab_number": 5,
@@ -127,20 +109,6 @@
           "root_pane": 6
         },
         {
-          "custom_name": "Webshop Claude",
-          "layout": {
-            "Pane": 8
-          },
-          "panes": {
-            "8": {
-              "cwd": "@HOME@/siga/webshop"
-            }
-          },
-          "zoomed": false,
-          "focused": 8,
-          "root_pane": 8
-        },
-        {
           "custom_name": "Webshop CLI",
           "layout": {
             "Pane": 7
@@ -164,14 +132,12 @@
       "public_pane_numbers": {
         "9": 1,
         "10": 2,
-        "15": 3,
         "11": 4
       },
       "next_public_pane_number": 5,
       "public_tab_numbers": [
         1,
         2,
-        3,
         4
       ],
       "next_public_tab_number": 5,
@@ -205,20 +171,6 @@
           "root_pane": 10
         },
         {
-          "custom_name": "Nix Config Claude",
-          "layout": {
-            "Pane": 15
-          },
-          "panes": {
-            "15": {
-              "cwd": "@HOME@/luix_nix_config"
-            }
-          },
-          "zoomed": false,
-          "focused": 15,
-          "root_pane": 15
-        },
-        {
           "custom_name": "Nix Config CLI",
           "layout": {
             "Pane": 11
@@ -242,14 +194,12 @@
       "public_pane_numbers": {
         "12": 1,
         "13": 2,
-        "16": 3,
         "14": 4
       },
       "next_public_pane_number": 5,
       "public_tab_numbers": [
         1,
         2,
-        3,
         4
       ],
       "next_public_tab_number": 5,
@@ -281,20 +231,6 @@
           "zoomed": false,
           "focused": 13,
           "root_pane": 13
-        },
-        {
-          "custom_name": "Notes Claude",
-          "layout": {
-            "Pane": 16
-          },
-          "panes": {
-            "16": {
-              "cwd": "@HOME@/notes"
-            }
-          },
-          "zoomed": false,
-          "focused": 16,
-          "root_pane": 16
         },
         {
           "custom_name": "Notes CLI",

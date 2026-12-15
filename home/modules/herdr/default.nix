@@ -25,7 +25,6 @@ let
     checkFlags = [ "inactive_space" "status_color" ];
   });
   codexCommand = "${config.programs.codex.package}/bin/codex";
-  claudeCommand = "${config.programs.claude-code.finalPackage}/bin/claude";
   kimiCommand = "${config.programs.kimiCode.package}/bin/kimi";
   herdrConfig = ./config.toml;
   herdrPlusPluginId = "cloudmanic.herdr-plus";
@@ -160,6 +159,7 @@ let
     , description
     , sessionTemplate
     , layoutRevision ? null
+    , previousLayoutRevision ? ""
     , requiredPanes
     , requiredTabs
     , bootstrapCommands
@@ -253,12 +253,24 @@ let
       "$herdr_bin" session delete "$session_name" --json >/dev/null 2>&1 || true
     }
 
+    layout_revision_changed() {
+      [ -n "$layout_revision" ] || return 1
+      [ -f "$layout_revision_file" ] || return 0
+      local saved_revision
+      saved_revision="$(cat "$layout_revision_file")"
+      [ "$saved_revision" != "$layout_revision" ] || return 1
+      ${lib.optionalString (previousLayoutRevision != "") ''
+        [ "$saved_revision" != ${lib.escapeShellArg previousLayoutRevision} ] || return 1
+      ''}
+      return 0
+    }
+
     session_needs_reseed() {
       if [ "$reset" -eq 1 ] || [ ! -e "$session_dir/session.json" ]; then
         return 0
       fi
 
-      if [ -n "$layout_revision" ] && { [ ! -e "$layout_revision_file" ] || [ "$(cat "$layout_revision_file")" != "$layout_revision" ]; }; then
+      if layout_revision_changed; then
         return 0
       fi
 
@@ -274,7 +286,7 @@ let
       rm -f "$session_dir/session.seed.json"
       if [ "$reset" -eq 1 ] || [ ! -e "$session_dir/session.json" ]; then
         install -m 0644 "$seed_file" "$session_dir/session.json"
-      elif [ -n "$layout_revision" ] && { [ ! -e "$layout_revision_file" ] || [ "$(cat "$layout_revision_file")" != "$layout_revision" ]; }; then
+      elif layout_revision_changed; then
         backup_file="$session_dir/session.json.bak.$(date +%Y%m%d%H%M%S)"
         cp -p "$session_dir/session.json" "$backup_file"
         printf 'Configured Herdr layout changed; re-seeding from the Nix template.\n' >&2
@@ -408,6 +420,26 @@ let
     fi
 
     seed_session
+    # Older saves can resume removed agents by absolute store path. Edit a
+    # stopped server's snapshot, keeping other agents, tabs and terminal state.
+    saved="$session_dir/session.json"
+    cleaned="$(mktemp "$session_dir/.session.XXXXXX")"
+    trap 'rm -f "$cleaned"' EXIT
+    jq '
+      . as $before
+      | (.workspaces[]? | .custom_name as $workspace | .tabs[]?
+         | select($workspace != null and .custom_name == ($workspace + " Claude")) | .custom_name)
+        |= sub(" Claude$"; " Shell")
+      | del(.workspaces[]?.tabs[]?.panes[]? | select(.agent_session.agent? == "claude") | .agent_session)
+      | select(. != $before)
+    ' "$saved" > "$cleaned"
+    if [ -s "$cleaned" ]; then
+      chmod --reference="$saved" "$cleaned"
+      mv "$cleaned" "$saved"
+    else
+      rm -f "$cleaned"
+    fi
+    trap - EXIT
     start_session
     link_plugins
     bootstrap_commands
@@ -424,21 +456,23 @@ let
       sessionTemplate = ./sessions/siga/session.template.json;
       layoutRevision = builtins.hashString "sha256" (
         (builtins.readFile ./sessions/siga/session.template.json)
-        + "\nbootstrap-agent-commands=codex,claude\n"
+        + "\nbootstrap-agent-commands=codex\n"
       );
+      # The four-tab layout has the same public IDs for Nvim, Codex and CLI.
+      # Accept it in place so attaching after the update preserves running work.
+      previousLayoutRevision = "068a8a7045d7ea5ae64399b8c061346887fd2af3a2d9e9a2bdf75a0828410c75";
       projectDirs = [ ./sessions/siga/projects ];
       requiredTabs = lib.concatMap
-        (workspace: map (tab: { inherit workspace tab; }) [ 1 2 3 4 ])
+        (workspace: map (tab: { inherit workspace tab; }) [ 1 2 4 ])
         [ "w1" "w3" "w4" "w5" ];
       requiredPanes = lib.concatMap
-        (workspace: map (pane: { inherit workspace pane; }) [ 1 2 3 4 ])
+        (workspace: map (pane: { inherit workspace pane; }) [ 1 2 4 ])
         [ "w1" "w3" "w4" "w5" ];
       bootstrapCommands =
         lib.concatMap
           (workspace: [
             { pane = "${workspace}:p1"; command = "nvim ."; }
             { pane = "${workspace}:p2"; command = codexCommand; }
-            { pane = "${workspace}:p3"; command = claudeCommand; }
           ])
           [ "w1" "w3" "w4" "w5" ];
       # Select every workspace's Neovim tab and finish on Roiguard.
@@ -503,9 +537,9 @@ let
     lib.listToAttrs
       (map
         ({ name, path }:
-          lib.nameValuePair
-            "herdr/plugins/config/${herdrPlusPluginId}/projects/${name}"
-            { source = path; })
+          lib.nameValuePair "herdr/plugins/config/${herdrPlusPluginId}/projects/${name}" {
+            source = path;
+          })
         herdrPlusProjects);
 in
 {
@@ -572,12 +606,6 @@ in
   # Keep the lifecycle/session hooks in sync with the selected Herdr package.
   # Without this, an older hook can survive a Herdr upgrade indefinitely.
   home.activation.ensureHerdrAgentIntegrations = lib.hm.dag.entryAfter [ "ensureCodexConfig" ] ''
-    claude_config_dir="${config.programs.claude-code.configDir}"
-    run mkdir -p "$claude_config_dir"
-
-    run ${pkgs.coreutils}/bin/env \
-      CLAUDE_CONFIG_DIR="$claude_config_dir" \
-      ${herdrPackage}/bin/herdr integration install claude
     run ${pkgs.coreutils}/bin/env \
       CODEX_HOME="${config.home.homeDirectory}/.codex" \
       ${herdrPackage}/bin/herdr integration install codex

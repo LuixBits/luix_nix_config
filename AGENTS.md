@@ -16,6 +16,8 @@
 - Before a local activation handoff, also compare the target's configured `/`
   and `/boot` devices with the live mount UUIDs. Use the existing filesystem
   preflight logic as the source of truth and refuse any mismatch.
+- Before asking the user to rebuild, explain which files and settings changed
+  and what those changes will do on the workstation.
 - After changes that require a rebuild, provide one exact normal NixOS flake
   command containing the verified host and ask the user to run it in their
   terminal. Do not offer alternative host targets or try another activation

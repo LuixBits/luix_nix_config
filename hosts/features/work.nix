@@ -32,6 +32,17 @@ in
   security.pki.certificates = [ cloudflareCertificate ];
   environment.etc."ssl/certs/siga-cloudflare-root.pem".text = cloudflareCertificate;
 
+  # These requirements apply to the native CLI and editor clients on work hosts.
+  environment.etc."codex/requirements.toml".text = ''
+    allow_remote_control = false
+
+    [features]
+    browser_use = false
+    browser_use_external = false
+    browser_use_full_cdp_access = false
+    computer_use = false
+  '';
+
   # Fetch builders inherit this from the daemon, not the interactive shell.
   # Nix mounts the host CA bundle at this exact path inside download sandboxes;
   # a store-path bundle can be absent there and fall back to public CAs only.

@@ -115,7 +115,6 @@ in
   environment.systemPackages = with pkgs; [
     unstable.vscode
     aiPackages.codex
-    aiPackages.claude-code
     curl
     wget
     ripgrep

@@ -44,9 +44,9 @@ class SigaSetup(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.specs = []
         for name, category, roles in [
-            ("Webshop", "work", ["nvim", "codex", "claude", "cli"]),
-            ("Roiguard", "work", ["nvim", "codex", "claude", "cli"]),
-            ("Checkout", "work", ["nvim", "codex", "claude", "cli"]),
+            ("Webshop", "work", ["nvim", "codex", "cli"]),
+            ("Roiguard", "work", ["nvim", "codex", "cli"]),
+            ("Checkout", "work", ["nvim", "codex", "cli"]),
             ("Nix Config", "system", ["nvim", "codex", "cli"]),
             ("Notes", "knowledge", ["nvim", "codex"]),
         ]:
@@ -57,11 +57,11 @@ class SigaSetup(unittest.TestCase):
     def test_requested_tabs_and_folders_are_created_once_without_agent_tasks(self):
         client = FakeHerdr()
         workspaces.setup(self.specs, client, emit=lambda _: None)
-        self.assertEqual([len(s["tabs"]) for s in client.spaces], [4, 4, 4, 3, 2])
+        self.assertEqual([len(s["tabs"]) for s in client.spaces], [3, 3, 3, 3, 2])
         self.assertEqual([s["folder"] for s in client.spaces], [s["folder"] for s in self.specs])
         for command, args in client.calls:
             self.assertNotIn("task", args)
-            self.assertTrue(args.get("argv") is None or args["argv"] in [["nvim", "."], ["codex"], ["claude"]])
+            self.assertTrue(args.get("argv") is None or args["argv"] in [["nvim", "."], ["codex"]])
         client.calls.clear()
         workspaces.setup(self.specs, client, emit=lambda _: None)
         self.assertEqual(client.calls, [])
@@ -72,7 +72,7 @@ class SigaSetup(unittest.TestCase):
         client = FakeHerdr([existing])
         workspaces.setup(self.specs[:1], client, emit=lambda _: None)
         self.assertEqual(client.spaces[0]["tabs"][:2], existing["tabs"])
-        self.assertEqual([t["name"] for t in client.spaces[0]["tabs"]], ["1", "Nvim", "Codex", "Claude", "CLI"])
+        self.assertEqual([t["name"] for t in client.spaces[0]["tabs"]], ["1", "Nvim", "Codex", "CLI"])
         self.assertEqual(client.calls[-2:], [("space.select", {"id": "existing"}), ("tab.select", {"id": "busy"})])
         self.assertFalse(any(command in {"space.close", "tab.close", "terminal.kill"} for command, _ in client.calls))
 
@@ -81,7 +81,7 @@ class SigaSetup(unittest.TestCase):
         client = FakeHerdr([remote])
         workspaces.setup(self.specs[:1], client, emit=lambda _: None)
         self.assertEqual(client.spaces[0], remote)
-        self.assertEqual(len(client.spaces[1]["tabs"]), 4)
+        self.assertEqual(len(client.spaces[1]["tabs"]), 3)
 
     def test_dry_run_is_non_mutating(self):
         client = FakeHerdr()

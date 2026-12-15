@@ -1,75 +1,81 @@
-"""Merge managed UI preferences while preserving CLI and Herdr settings."""
+"""Merge Home Manager's TOML into the files also maintained by the agent CLIs."""
 
-import json
+from collections.abc import MutableMapping
 import os
 from pathlib import Path
 import shlex
 import sys
 import tempfile
+import tomllib
 
 import tomlkit
 
 
-CODEX_ITEMS = [
-    "model-with-reasoning",
-    # Codex 0.158 exposes this only when Enterprise cost data is available.
-    "estimated-thread-cost",
-    "total-input-tokens",
-    "total-output-tokens",
-    "context-remaining",
-    "five-hour-limit",
-    "weekly-limit",
-    "current-dir",
-    "git-branch",
-    "permissions",
-]
+def read_optional(path):
+    try:
+        return path.read_text()
+    except FileNotFoundError:
+        return None
 
 
-def write_atomic(path, text):
-    if path.exists() and not path.is_symlink() and path.read_text() == text:
-        return
+def write_atomic(path, original, text):
     path.parent.mkdir(parents=True, exist_ok=True)
-    # Replace a legacy store symlink rather than trying to write through it.
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as file:
         temporary = Path(file.name)
         try:
             file.write(text)
             file.flush()
-            os.chmod(temporary, 0o600)
+            if read_optional(path) != original:
+                raise RuntimeError("Settings changed concurrently; retry activation")
             os.replace(temporary, path)
         finally:
             temporary.unlink(missing_ok=True)
 
 
-def configure(claude_path, codex_path, kimi_path, claude_command, kimi_command):
-    claude = json.loads(claude_path.read_text()) if claude_path.exists() else {}
-    codex = tomlkit.parse(codex_path.read_text()) if codex_path.exists() else tomlkit.document()
-    kimi = tomlkit.parse(kimi_path.read_text()) if kimi_path.exists() else tomlkit.document()
-    # Parse and serialize all three before writing any, so malformed settings
-    # cannot silently get replaced with defaults.
-    claude["statusLine"] = {
-        **(claude.get("statusLine") or {}),
-        "type": "command",
-        "command": shlex.quote(claude_command),
-    }
-    if "tui" not in codex:
-        codex["tui"] = tomlkit.table()
-    codex["tui"]["status_line"] = CODEX_ITEMS
-    # Put a readable, terminal-friendly shortcut first so question prompts
-    # advertise it. Keep Codex's built-in alternatives available as well.
-    keymap = codex["tui"].setdefault("keymap", tomlkit.table())
-    chat = keymap.setdefault("chat", tomlkit.table())
-    chat["edit_queued_message"] = ["alt-q", "shift-left", "alt-up"]
-    if "status_line" not in kimi:
-        kimi["status_line"] = tomlkit.table()
-    kimi["status_line"]["command"] = shlex.quote(kimi_command)
-    claude_text = json.dumps(claude, indent=2, ensure_ascii=False) + "\n"
-    codex_text = tomlkit.dumps(codex)
-    kimi_text = tomlkit.dumps(kimi)
-    write_atomic(claude_path, claude_text)
-    write_atomic(codex_path, codex_text)
-    write_atomic(kimi_path, kimi_text)
+def merge_settings(current, managed):
+    for key, value in managed.items():
+        if isinstance(value, dict):
+            section = current.setdefault(key, tomlkit.table())
+            if not isinstance(section, MutableMapping):
+                raise ValueError(f"Expected a TOML table for {key}")
+            merge_settings(section, value)
+        else:
+            previous = current.get(key)
+            plain = previous.unwrap() if hasattr(previous, "unwrap") else previous
+            if type(plain) is not type(value) or plain != value:
+                current[key] = value
+
+
+def configure(managed_path, codex_path, kimi_path=None, kimi_command=None):
+    managed = tomllib.loads(managed_path.read_text())
+    original_codex = read_optional(codex_path)
+    codex = tomlkit.parse(original_codex or "")
+    managed_environment = managed.get("shell_environment_policy", {})
+    if "exclude" in managed_environment:
+        # A workstation can exclude extra variables in addition to Nix defaults.
+        existing = codex.get("shell_environment_policy", {}).get("exclude", [])
+        if not isinstance(existing, list):
+            raise ValueError("Expected an array of shell environment exclusions")
+        managed_environment["exclude"] = list(dict.fromkeys([*existing, *managed_environment["exclude"]]))
+    merge_settings(codex, managed)
+    changes = [(codex_path, original_codex, tomlkit.dumps(codex))]
+
+    if kimi_path is not None:
+        original_kimi = read_optional(kimi_path)
+        kimi = tomlkit.parse(original_kimi or "")
+        merge_settings(kimi, {"status_line": {"command": shlex.quote(kimi_command)}})
+        changes.append((kimi_path, original_kimi, tomlkit.dumps(kimi)))
+
+    for path, original, text in changes:
+        if original != text or path.is_symlink():
+            write_atomic(path, original, text)
 
 
 if __name__ == "__main__":
-    configure(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4], sys.argv[5])
+    managed_file, codex_file = map(Path, sys.argv[1:3])
+    if len(sys.argv) == 3:
+        configure(managed_file, codex_file)
+    elif len(sys.argv) == 5:
+        configure(managed_file, codex_file, Path(sys.argv[3]), sys.argv[4])
+    else:
+        sys.exit("Expected managed TOML, Codex config and optionally the Kimi config and command")

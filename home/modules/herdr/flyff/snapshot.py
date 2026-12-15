@@ -8,7 +8,7 @@ import shutil
 import subprocess
 
 
-OMIT_DIRS = {'.git', 'node_modules', 'quarantine', 'private', 'bin', 'obj',
+OMIT_DIRS = {'.git', '.claude', 'node_modules', 'quarantine', 'private', 'bin', 'obj',
              'build', '.svelte-kit', '__pycache__', 'evidence', 'work', 'runtime',
              'backups', 'secrets', 'graphify-out', '.cache', '.venv'}
 OMIT_ROOTS = {'artifacts'}
@@ -26,6 +26,8 @@ def exclusion(rel):
     if parts[0] in OMIT_ROOTS or any(p in OMIT_DIRS for p in parts):
         return 'runtime, generated, or evidence directory'
     name = rel.name.lower()
+    if name in {'claude.md', 'claude.local.md', '.claude.json'}:
+        return 'retired agent configuration'
     if name.startswith('.env') and name != '.env.example':
         return 'private environment'
     if any(word in name for word in ('credential', 'secret', 'actual-client-profile')):
@@ -109,9 +111,6 @@ specific reviewed fixture or immutable input instead.
 ## Original entrypoint
 
 ''' + (metadata / 'source-AGENTS.md').read_text())
-        claude = destination / 'CLAUDE.md'
-        previous = claude.read_text() if claude.exists() else ''
-        claude.write_text('Read AGENTS.md and FLYFF-TASK.md before working.\n\n' + previous)
         with (destination / '.gitignore').open('a') as f:
             f.write('\n# Per-task orchestration, never application source\nFLYFF-TASK.md\n.flyff-task/\n')
         def git(*args):

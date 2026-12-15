@@ -35,13 +35,13 @@ in
           name = lib.mkOption { type = lib.types.str; };
           category = lib.mkOption { type = lib.types.enum [ "work" "system" "knowledge" ]; };
           folder = lib.mkOption { type = lib.types.str; };
-          tabs = lib.mkOption { type = lib.types.listOf (lib.types.enum [ "nvim" "codex" "claude" "cli" ]); };
+          tabs = lib.mkOption { type = lib.types.listOf (lib.types.enum [ "nvim" "codex" "cli" ]); };
         };
       });
       default = [
-        { name = "Webshop"; category = "work"; folder = "~/siga/webshop"; tabs = [ "nvim" "codex" "claude" "cli" ]; }
-        { name = "Roiguard"; category = "work"; folder = "~/siga/roiguard"; tabs = [ "nvim" "codex" "claude" "cli" ]; }
-        { name = "Checkout"; category = "work"; folder = "~/siga/webshop/src/html/vue-apps/checkout"; tabs = [ "nvim" "codex" "claude" "cli" ]; }
+        { name = "Webshop"; category = "work"; folder = "~/siga/webshop"; tabs = [ "nvim" "codex" "cli" ]; }
+        { name = "Roiguard"; category = "work"; folder = "~/siga/roiguard"; tabs = [ "nvim" "codex" "cli" ]; }
+        { name = "Checkout"; category = "work"; folder = "~/siga/webshop/src/html/vue-apps/checkout"; tabs = [ "nvim" "codex" "cli" ]; }
         { name = "Nix Config"; category = "system"; folder = "~/luix_nix_config"; tabs = [ "nvim" "codex" "cli" ]; }
         { name = "Notes"; category = "knowledge"; folder = "~/notes"; tabs = [ "nvim" "codex" ]; }
       ];
