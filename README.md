@@ -94,7 +94,7 @@ repository carries the journal, video content and shared workflow metadata.
 Use `<leader>nyd` for the dashboard and the usual `<leader>njj` / `<leader>njc`
 for today's journal and calendar. Star Citizen uses those same journal days.
 
-## Codex, Claude Code, Kimi Code, and Herdr updates
+## Codex, Kimi Code, and Herdr updates
 
 The agent CLIs, Herdr TUI, desktop app, and core come from the shared `llm-agents` flake input:
 [numtide/llm-agents.nix](https://github.com/numtide/llm-agents.nix). It checks for
@@ -102,8 +102,38 @@ updates daily and provides a signed binary cache. We keep its own tested
 `nixpkgs` revision so its cached packages can be reused. The cache is configured
 both for the flake's first rebuild and in the system Nix settings.
 
-Use the standard `codex`, `claude`, and `kimi` commands. Herdr's separately
-packaged plugins retain their own versions in `home/modules/herdr/default.nix`.
+Use the `codex` and `kimi` commands. Herdr's plugins have separate versions in
+`home/modules/herdr/default.nix`.
+
+Framework's Codex permissions are declared in `programs.codex.settings` in
+[`home/modules/work/default.nix`](home/modules/work/default.nix). Home Manager merges
+the generated TOML into the writable Codex config, preserving local projects,
+hooks and other client settings.
+
+On Framework, the local user timer `siga-workstation-check.timer` records
+saved Codex safeguards and the absence of Claude Code every Monday at 09:00 Zurich
+time, catching up after login when needed. Its fixed Python collector runs
+with network system calls blocked and writes `latest.json` under
+`$XDG_STATE_HOME/siga-workstation-check` (normally `~/.local/state/siga-workstation-check`).
+On completion the collector starts `siga-workstation-review.service`, including
+when a local check finds drift. The review reads the current SIGA policy page
+through the local Codex account's existing Atlassian connection. Its private
+stdio reader captures the native instruction sources and approval mode. The
+review also checks the most recent recorded CLI or VS Code work session and
+the installed Docker Compose rules. The Nix-managed rule prompts for Compose
+outside the sandbox. Work-host requirements disable agent browser and computer
+control. Codex shells inherit the core environment.
+
+The weekly service evaluates the Webshop `system-check` skill in a separate
+ephemeral, read-only Codex process with shell tools, apps, plugins, hooks and
+web search disabled. The job starts on the laptop and opens outbound connections.
+`weekly.json` records the policy revision, scoped evidence, German report and result.
+A failed read or incomplete review records the stage and returns a failure.
+The signed-in account needs read access to the policy page, and the Webshop
+checkout must contain `.agents/skills/system-check/SKILL.md`. To run the same
+checks after activation, use `systemctl --user start siga-workstation-check.service`
+and inspect `weekly.json` after the review finishes. An experienced engineer
+owns the workstation sign-off.
 
 Open the desktop GUI with `herdr-app`, or select **Herdr** in the application
 launcher. Its backend is installed as `herdr-core` with the `hc` command. The
@@ -135,15 +165,12 @@ CLI release can take time to reach `llm-agents`; daily updates do not guarantee
 that it always has the newest upstream release immediately.
 
 Model choice is separate from the installed CLI version. For example, start
-Codex with `codex --model gpt-6.2-sol`, or Claude with `claude --model opus` or
-`claude --model fable`. `/model` opens each CLI's model picker. Availability also
-depends on the signed-in account and organization policies.
+Codex with `codex --model gpt-6.2-sol` or use `/model` in a Codex session.
+Model availability depends on the signed-in account and organization policies.
 
 The Codex activation defaults in the programming module currently set
 `gpt-6.2-sol` with `xhigh` reasoning on every rebuild. Change those defaults in
-Nix if you want a different persistent model; a local picker choice can be
-overwritten by the next rebuild. Claude's model choice stays in its user
-settings.
+Nix to keep a different model across rebuilds.
 
 ## Graphify code indexes
 

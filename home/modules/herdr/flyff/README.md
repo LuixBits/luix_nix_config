@@ -17,7 +17,7 @@ into its normal CLI. There is no task-ID form.
 | Web - Frontend and Backend | Website, accounts, backend, administration and commerce |
 | Review and Integration | A second agent checks changes before they are merged |
 
-Each work area has Nvim, Codex, Kimi, Claude, OpenCode Local, Hermes Local,
+Each work area has Nvim, Codex, Kimi, OpenCode Local, Hermes Local,
 Devin and CLI tabs. Native provider login/trust prompts still apply. Nvim opens
 this guide; the CLI tab is an ordinary shell. Launching submits no model task.
 
@@ -53,7 +53,7 @@ Git history, so `git show COMMIT` works in the review checkout. Its files are no
 automatically switched to that commit. For code/tests at that version, verify
 the checkout is clean before switching. Never reset unfinished work.
 
-Codex, Kimi, Claude and OpenCode review tabs start in native read-only/plan mode.
+Codex, Kimi and OpenCode review tabs start in native read-only/plan mode.
 Hermes and Devin retain normal permissions and receive review instructions;
 their label is not an enforced filesystem restriction.
 

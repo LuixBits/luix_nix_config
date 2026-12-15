@@ -43,7 +43,7 @@ prototype's local scratchpad/timer state, if any, is left in Herdr's shared stat
 
 | Category | Space | Tabs |
 | --- | --- | --- |
-| SIGA Projects | Webshop, Roiguard, Checkout | Nvim, Codex, Claude, CLI |
+| SIGA Projects | Webshop, Roiguard, Checkout | Nvim, Codex, CLI |
 | System | Nix Config | Nvim, Codex, CLI |
 | Knowledge | Notes | Nvim, Codex |
 

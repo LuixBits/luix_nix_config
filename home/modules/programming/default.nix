@@ -11,31 +11,6 @@ let
     inherit (pkgs.stdenv.hostPlatform) system;
     config.allowUnfree = true;
   };
-  writeCodexDefaults = pkgs.writeShellScript "write-codex-defaults" ''
-    set -eu
-
-    config_file="$1"
-    tmp_file="$config_file.tmp.$$"
-    trap 'rm -f "$tmp_file"' EXIT
-
-    ${pkgs.gawk}/bin/awk '
-      BEGIN {
-        print "approval_policy = \"on-request\""
-        print "sandbox_mode = \"workspace-write\""
-        print "model = \"gpt-6.2-sol\""
-        print "model_reasoning_effort = \"xhigh\""
-        print "personality = \"pragmatic\""
-      }
-      /^[[:space:]]*\[/ { in_table = 1 }
-      !in_table && /^[[:space:]]*(approval_policy|sandbox_mode|model|model_reasoning_effort|personality)[[:space:]]*=/ { next }
-      NR == 1 && $0 != "" { print "" }
-      { print }
-    ' "$config_file" > "$tmp_file"
-
-    ${pkgs.coreutils}/bin/mv "$tmp_file" "$config_file"
-    ${pkgs.coreutils}/bin/chmod 0600 "$config_file"
-    trap - EXIT
-  '';
 in
 {
   imports = [
@@ -52,8 +27,22 @@ in
   programs.codex = {
     enable = true;
     package = aiPackages.codex;
+    settings = {
+      approval_policy = "on-request";
+      sandbox_mode = "workspace-write";
+      model = "gpt-6.2-sol";
+      model_reasoning_effort = "xhigh";
+      personality = "pragmatic";
+    };
     context = ''
       # User-specific rules
+
+      ## Azure CLI sign-in
+
+      - When Azure needs authentication, run plain `az login` in the workstation's
+        graphical session and wait for browser sign-in. If the browser cannot open,
+        ask me to run `az login` in my terminal. Do not start device-code sign-in
+        or send sign-in links in chat.
 
       ## Commit messages
 
@@ -64,11 +53,6 @@ in
         Conventional Commit prefixes such as `feat:`, `fix:`, or `test(roiguard):`.
       - Example: `[Roiguard] Fix PDF skip handling and record parity audit`.
     '';
-  };
-
-  programs.claude-code = {
-    enable = true;
-    package = aiPackages.claude-code;
   };
 
   programs.vscode = {
@@ -105,25 +89,4 @@ in
     dig
     nmap
   ];
-
-  home.activation.ensureCodexConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    codex_dir="${config.home.homeDirectory}/.codex"
-    config_file="$codex_dir/config.toml"
-
-    run mkdir -p "$codex_dir"
-
-    if [ -L "$config_file" ]; then
-      link_target="$(readlink "$config_file")"
-      mutable_copy="$config_file.hm-mutable"
-      run cp -f "$link_target" "$mutable_copy"
-      run rm -f "$config_file"
-      run mv -f "$mutable_copy" "$config_file"
-    fi
-
-    if [ ! -e "$config_file" ]; then
-      run install -m 0600 /dev/null "$config_file"
-    fi
-
-    run ${writeCodexDefaults} "$config_file"
-  '';
 }

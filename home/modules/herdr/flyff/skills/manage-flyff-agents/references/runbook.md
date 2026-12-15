@@ -19,7 +19,7 @@ Commands inside its tabs execute on the mini PC.
 - **Review and Integration:** independent checks and combining accepted changes.
 - **Control:** guide, status and coordination shell.
 
-Open Codex, Kimi, Claude, OpenCode Local, Hermes Local or Devin and type a normal
+Open Codex, Kimi, OpenCode Local, Hermes Local or Devin and type a normal
 prompt. There is no task-ID menu. Native login/trust screens may appear first.
 Each agent has its own source checkout. Example first prompt:
 

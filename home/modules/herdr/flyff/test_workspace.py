@@ -92,12 +92,20 @@ class Workspaces(unittest.TestCase):
         self.assertEqual((w.ROOT / 'repo/server/a.py').read_text(), 'original\n')
 
     def test_native_launch_does_not_submit_an_initial_task(self):
-        for agent in ('codex', 'kimi', 'claude', 'opencode', 'devin'):
+        for agent in ('codex', 'kimi', 'opencode', 'devin'):
             command = w.native_command('game', agent, {})
             self.assertNotIn('--prompt', command)
             self.assertNotIn('--prompt-file', command)
             self.assertNotIn('menu', command)
         self.assertIn('read-only', w.native_command('review', 'codex', {}))
+
+    def test_saved_task_for_a_retired_agent_stays_readable(self):
+        record = self.create('GAME-01')
+        record['agent'] = 'retired'
+        w.save(w.task_path('GAME-01'), record)
+        with self.assertRaisesRegex(ValueError, 'no longer configured'):
+            w.run_task('GAME-01')
+        self.assertEqual(w.load_task('GAME-01'), record)
 
     def test_native_setup_leaves_active_agents_alone(self):
         info = {'panes': {'Codex': 'w2:p2'}}

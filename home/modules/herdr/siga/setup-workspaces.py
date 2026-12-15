@@ -12,7 +12,6 @@ import time
 TABS = {
     "nvim": ("Nvim", ["nvim", "."]),
     "codex": ("Codex", ["codex"]),
-    "claude": ("Claude", ["claude"]),
     "cli": ("CLI", None),
 }
 
