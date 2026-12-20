@@ -52,6 +52,14 @@ Warn Luix before playing any test tone.
 
 ## Recurring Samson Q9U microphone failures
 
+- Use [`$fix-mic`](home/modules/audio/skills/fix-mic/SKILL.md) for a missing or silent mic.
+  Luix confirmed on 2026-12-20 that changing USB ports hasn't helped.
+  Don't suggest another port, dock swap or replug as recovery. A replug
+  briefly brought the Q9U back, then it disappeared again. USB detection
+  has now failed on both `54:00.0` and `56:00.0`. Check the previous boot
+  too if the machine just rebooted. The controller shared with the TS4
+  stopped responding after the 2026-12-20 disconnect.
+
 - On 2026-11-13, Wave:3 signal repeatedly stopped in EasyEffects/OBS and
   returned temporarily when mic listening was enabled. Processes had not
   crashed: EasyEffects removed its internal input links while OBS remained
