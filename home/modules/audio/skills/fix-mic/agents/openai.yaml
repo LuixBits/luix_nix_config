@@ -1,0 +1,3 @@
+interface:
+  display_name: "Fix Mic"
+  short_description: "Diagnose Luix’s missing or silent microphone"

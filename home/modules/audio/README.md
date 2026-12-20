@@ -1,5 +1,32 @@
 # Audio troubleshooting
 
+## 2026-12-20 Samson Q9U appears briefly and disappears
+
+Use [`$fix-mic`](skills/fix-mic/SKILL.md) for this recurrence. Luix confirmed
+that changing USB ports hasn't helped. Replugging briefly brought the mic
+back, then it vanished. Skip the port, dock, cable and power-cycle loop.
+
+- At 22:06:00 CET, the Q9U disconnected on `5-2`. Linux reported descriptor
+  errors (`-71`). At 22:06:16 the kernel declared xHCI controller
+  `0000:56:00.0` unresponsive. The TS4 on `5-1` and its peripherals
+  disconnected too. This sequence alone cannot identify the cause.
+- After reboot on kernel `6.18.67`, enumeration failed at boot. Linux
+  identified `17a0:0243` four times between 22:10:57 and 22:11:12. Each
+  time the hub disabled the port and the mic disconnected. The longest
+  appearance lasted about 12 seconds. PipeWire lost the ALSA card at
+  22:11:10. Further attempts ended with `unable to enumerate USB device`
+  at 22:11:17, 22:11:43 and 22:15:40. USB autosuspend was already off.
+- The Q9U was absent from USB, ALSA and PipeWire. WirePlumber responded
+  and all four audio services had zero automatic restarts. The configured
+  default still named the Q9U, but the live route was OBSBOT Tiny 2 →
+  EasyEffects → OBS Mic/Aux. The processed source, a direct three-second
+  stereo webcam check and a direct four-second 16 kHz Fractal check
+  all returned digital silence. The Wave:3 was absent.
+
+The earlier failures on `54:00.0` and this failure on `56:00.0` rule out
+the assumption that only one controller has shown the problem. Check
+the live device and the application links again after any brief return.
+
 ## 2026-12-11 OBS periodic digital-silence dropouts at 2048-frame quantum
 
 `godot_narration.mkv` (recorded 2026-12-11 `12:54:53–14:13:39`, paused
@@ -555,13 +582,10 @@ did not establish that this particular microphone, cable, dock, and controller
 combination remains reliable during long recordings. Those configuration
 changes cannot be treated as a verified fix for every recurrence.
 
-After recovering USB enumeration, compare the same microphone and cable
-directly on the PC and through the TS4. Test the dock first with its camera
-idle, then with the camera active. Compare raw capture with EasyEffects
-capture, keeping the sample rate and recording application the same. A spoken
-recording and the corresponding kernel and PipeWire errors are needed to
-identify where the distortion first appears. Only the TS4 was identified in
-this session; other docking stations have not been tested here.
+If distortion persists after USB detection stabilizes, compare raw capture
+with EasyEffects on the existing connection. Keep the sample rate and
+recording application the same and correlate the sound with any kernel and
+PipeWire errors.
 
 ## Recovery attempts and resulting state
 
@@ -638,10 +662,9 @@ card and PipeWire source, EasyEffects receives the Q9U input, OBS receives its
 microphone stream, and a spoken recording is audible without distortion.
 Device enumeration alone is not an audio-quality test.
 
-If the same USB errors return after power is fully removed, a different USB
-data cable or a connection through a different controller is needed to isolate
-the failing component. Record the successful action and verification here
-when that test is complete.
+The [December recurrence](#2026-12-20-samson-q9u-appears-briefly-and-disappears)
+supersedes the original recommendation to change connections. Record any
+successful recovery here with the evidence that it lasted.
 
 ## References
 
