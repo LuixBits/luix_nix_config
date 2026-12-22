@@ -9,7 +9,7 @@ command = "nvim ."
 
 [[tabs]]
 name = "Luix Config Codex"
-command = "codex"
+command = "codex --profile herdr"
 
 [[tabs]]
 name = "Luix Config Kimi"

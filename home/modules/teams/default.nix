@@ -1,7 +1,15 @@
-{ pkgs, ... }:
+{
+  lib,
+  machine,
+  pkgs,
+  ...
+}:
 let
+  videoEncoderFlag = lib.optionalString (
+    machine == "framework"
+  ) " --enable-features=AcceleratedVideoEncoder";
   teamsWeb = pkgs.writeShellScriptBin "teams-web" ''
-    exec ${pkgs.google-chrome}/bin/google-chrome-stable \
+    exec ${pkgs.google-chrome}/bin/google-chrome-stable${videoEncoderFlag} \
       --user-data-dir="$HOME/.config/google-chrome-teams" \
       --class=teams-web \
       --name=teams-web \

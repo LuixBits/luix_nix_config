@@ -94,15 +94,17 @@ repository carries the journal, video content and shared workflow metadata.
 Use `<leader>nyd` for the dashboard and the usual `<leader>njj` / `<leader>njc`
 for today's journal and calendar. Star Citizen uses those same journal days.
 
-## Codex, Kimi Code, and Herdr updates
+## ChatGPT, Codex, Kimi Code, and Herdr updates
 
-The agent CLIs, Herdr TUI, desktop app, and core come from the shared `llm-agents` flake input:
-[numtide/llm-agents.nix](https://github.com/numtide/llm-agents.nix). It checks for
+The shared `llm-agents` flake input
+[numtide/llm-agents.nix](https://github.com/numtide/llm-agents.nix) provides
+the ChatGPT desktop app, agent CLIs, Herdr TUI, Herdr desktop app and core. It checks for
 updates daily and provides a signed binary cache. We keep its own tested
 `nixpkgs` revision so its cached packages can be reused. The cache is configured
 both for the flake's first rebuild and in the system Nix settings.
 
-Use the `codex` and `kimi` commands. Herdr's plugins have separate versions in
+Open **ChatGPT** from the application menu or run `chatgpt`. The `codex`
+and `kimi` commands start the CLIs. Herdr's plugins have separate versions in
 `home/modules/herdr/default.nix`.
 
 Framework's Codex permissions are declared in `programs.codex.settings` in
@@ -159,10 +161,8 @@ nix flake update llm-agents
 ```
 
 Then rebuild normally and restart the applications. Nix still records the
-resolved revisions in `flake.lock`; updating that file is what advances the
-versions. Applications do not update themselves between rebuilds, and a new
-CLI release can take time to reach `llm-agents`; daily updates do not guarantee
-that it always has the newest upstream release immediately.
+resolved revisions in `flake.lock`. New CLI releases can take time to reach
+`llm-agents`. ChatGPT can download additional runtimes on first use.
 
 Model choice is separate from the installed CLI version. For example, start
 Codex with `codex --model gpt-6.2-sol` or use `/model` in a Codex session.
@@ -171,6 +171,11 @@ Model availability depends on the signed-in account and organization policies.
 The Codex activation defaults in the programming module currently set
 `gpt-6.2-sol` with `xhigh` reasoning on every rebuild. Change those defaults in
 Nix to keep a different model across rebuilds.
+
+New Codex tabs in `herdr-siga`, `herdr-luix`, Herdr Plus projects and the SIGA
+desktop workspace setup use `codex --profile herdr`. The [Herdr module](home/modules/herdr/default.nix)
+sets `gpt-6.3-astra` with `medium` reasoning in `~/.codex/herdr.config.toml`.
+Existing terminals keep their current settings.
 
 ## Graphify code indexes
 
