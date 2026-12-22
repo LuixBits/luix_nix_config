@@ -1,6 +1,18 @@
 # System services and machine-wide policy required by the work environment.
-{ config, primaryUser, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  primaryUser,
+  ...
+}:
 let
+  pkgsUnstable = import inputs.nixpkgs-unstable {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    config.allowUnfree = true;
+  };
+
   # Keep the company CA outside the public repository. Reading this local file
   # requires --impure when evaluating or rebuilding the work configuration.
   cloudflareCertificatePath =
@@ -21,12 +33,21 @@ in
   };
 
   services = {
-    cloudflare-warp.enable = true;
+    cloudflare-warp = {
+      enable = true;
+      # The 26.05 package predates the eMudhra fix in 2026.8.2115.0.
+      package = pkgsUnstable.cloudflare-warp;
+    };
     resolved.enable = true;
     gnome.gnome-keyring.enable = true;
     gnome.gnome-online-accounts.enable = true;
   };
   networking.networkmanager.dns = "systemd-resolved";
+
+  # Match the newer NixOS module. WARP calls nft by its absolute path.
+  systemd.services.cloudflare-warp.serviceConfig.BindReadOnlyPaths = [
+    "${lib.getExe pkgs.nftables}:/usr/sbin/nft"
+  ];
 
   # Nix keeps local build copies of this CA; no certificate material is in Git.
   security.pki.certificates = [ cloudflareCertificate ];

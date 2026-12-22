@@ -24,7 +24,7 @@ let
     cargoTestFlags = [ "--bin" "herdr" ];
     checkFlags = [ "inactive_space" "status_color" ];
   });
-  codexCommand = "${config.programs.codex.package}/bin/codex";
+  codexCommand = "${config.programs.codex.package}/bin/codex --profile herdr";
   kimiCommand = "${config.programs.kimiCode.package}/bin/kimi";
   herdrConfig = ./config.toml;
   herdrPlusPluginId = "cloudmanic.herdr-plus";
@@ -544,6 +544,12 @@ let
 in
 {
   imports = [ ./siga ];
+
+  # Share model defaults across Herdr launchers while inheriting Codex's work policy.
+  home.file.".codex/herdr.config.toml".text = ''
+    model = "gpt-6.3-astra"
+    model_reasoning_effort = "medium"
+  '';
 
   assertions = [
     {

@@ -67,6 +67,7 @@ in
   };
 
   home.packages = with pkgs; [
+    aiPackages.chatgpt
     bubblewrap
     dbeaver-bin
     gcc

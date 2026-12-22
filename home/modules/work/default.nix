@@ -1,5 +1,11 @@
 # User tools and preferences required by the work environment.
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
 let
   codexHome = "${config.home.homeDirectory}/.codex";
   report = "${config.xdg.stateHome}/siga-workstation-check/latest.json";
@@ -169,7 +175,7 @@ in
   home.packages = with pkgs; [
     azure-cli
     brave
-    cloudflare-warp
+    osConfig.services.cloudflare-warp.package
     deckmaster
     filezilla
     go

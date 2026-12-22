@@ -1,7 +1,7 @@
 # NixOS development VM
 
 A persistent QEMU/KVM guest named `dev-vm`, with Xfce, Firefox, Git,
-Neovim, VS Code, and Codex CLI. It has 4 vCPUs, 8 GiB RAM,
+Neovim, VS Code, ChatGPT, and Codex CLI. It has 4 vCPUs, 8 GiB RAM,
 and a sparse 40 GiB disk. The desktop logs in as `luiz`; `sudo` needs no
 password. SSH accepts only the VM's dedicated key. Screen locking is disabled
 because the guest account has no login password.

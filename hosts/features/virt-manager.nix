@@ -1,5 +1,13 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 {
+  # libvirt pulls in Cloud Hypervisor 53.1 on 26.05, affected by GHSA-v7p5-939x-236r.
+  nixpkgs.overlays = [
+    (_final: prev: {
+      cloud-hypervisor =
+        inputs.nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system}.cloud-hypervisor;
+    })
+  ];
+
   virtualisation.libvirtd = {
     enable = true;
     qemu = {

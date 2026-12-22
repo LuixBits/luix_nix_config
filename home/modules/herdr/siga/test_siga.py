@@ -59,9 +59,11 @@ class SigaSetup(unittest.TestCase):
         workspaces.setup(self.specs, client, emit=lambda _: None)
         self.assertEqual([len(s["tabs"]) for s in client.spaces], [3, 3, 3, 3, 2])
         self.assertEqual([s["folder"] for s in client.spaces], [s["folder"] for s in self.specs])
+        commands = {"Nvim": ["nvim", "."], "Codex": ["codex", "--profile", "herdr"], "CLI": None}
         for command, args in client.calls:
             self.assertNotIn("task", args)
-            self.assertTrue(args.get("argv") is None or args["argv"] in [["nvim", "."], ["codex"]])
+            tab = args["tab"] if command == "space.new" else args["name"]
+            self.assertEqual(args["argv"], commands[tab])
         client.calls.clear()
         workspaces.setup(self.specs, client, emit=lambda _: None)
         self.assertEqual(client.calls, [])
