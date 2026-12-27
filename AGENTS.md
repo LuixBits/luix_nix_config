@@ -50,6 +50,15 @@ both 24 and 16 bits. Luix heard clean wireless audio on direct PC port
 `3-7` before the dongle firmware update.
 Warn Luix before playing any test tone.
 
+## Wave:3 connected but silent in OBS
+
+On 2026-12-25 the Wave:3 ALSA stream said `RUNNING` while `hw_ptr` and
+`tstamp` stayed frozen. Even active OBS links carried no new samples. Use
+[`$fix-mic`](home/modules/audio/skills/fix-mic/SKILL.md) to check for this
+stall. [Suspending and resuming only the Wave:3 source](home/modules/audio/README.md#2026-12-25-wave3-capture-stall)
+restored both OBS Mic/Aux channels and Luix confirmed clear speech. Reserve
+this workaround for a stalled capture stream. The trigger remains unknown.
+
 ## Recurring Samson Q9U microphone failures
 
 - Use [`$fix-mic`](home/modules/audio/skills/fix-mic/SKILL.md) for a missing or silent mic.

@@ -26,4 +26,13 @@ check wpctl status -n | sed -n '/^Audio$/,/^Video$/p; /Default Configured Device
 printf '\nLive mic links\n'
 check pw-link -l | awk '/^[^[:space:]]/ {show = /^alsa_input|^easyeffects_source:capture/}
   show {print}' || status=1
+
+wave_status=/proc/asound/Wave3/pcm0c/sub0/status
+if [[ -r "$wave_status" ]]; then
+  printf '\nWave:3 ALSA capture snapshots, one second apart\n'
+  for sample in 1 2; do
+    if [[ $sample == 2 ]]; then sleep 1; fi
+    check awk '/^(state:|closed|tstamp|hw_ptr)/' "$wave_status" || status=1
+  done
+fi
 exit "$status"

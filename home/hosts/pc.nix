@@ -14,7 +14,7 @@ let
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram "$out/bin/codex" --run 'if [ "''${HERDR_ENV:-}" = 1 ]; then
-        set -- -c model=gpt-6.2-astra "$@"
+        set -- -c model=gpt-6.3-astra "$@"
       fi'
     '';
     inherit (codex) meta;

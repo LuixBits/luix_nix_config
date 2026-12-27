@@ -37,7 +37,12 @@ input actually linked through EasyEffects to the intended app.
    a Q9U probe, leave it running. For lost playback, consult the guide's
    Q9U-only runtime exclusion before considering a restart. Restoring
    other audio still leaves the mic unresolved.
-3. **Stable mic, missing route.** Start only a required inactive service.
+3. **Wave:3 connected, capture stalled.** Check the two ALSA snapshots.
+   If `RUNNING` persists with frozen `hw_ptr` and `tstamp` during active
+   capture, confirm the stall and follow the guide's Wave:3 source-only
+   suspend/resume procedure. Advancing counters or an idle device call
+   for a different diagnosis.
+4. **Stable mic, missing route.** Start only a required inactive service.
    With working raw signal, inspect mute, the selected physical input and
    the app's actual source. Restore the intended link when authorized.
    Preserve other streams, defaults, gain and bypass. OBS can have two
@@ -46,7 +51,7 @@ input actually linked through EasyEffects to the intended app.
    check `[EffectsPipelines] inactivityTimerEnable=false` in
    `~/.config/easyeffects/db/easyeffectsrc`. The guide covers the targeted
    EasyEffects restart, OBS relinking and Wave:3-only reopen procedure.
-4. **Fallback needed.** Prefer an attached Wave:3. The webcam and Fractal
+5. **Fallback needed.** Prefer an attached Wave:3. The webcam and Fractal
    headset have produced zeros despite being listed and unmuted. Verify
    signal first. Confirm a different live mic is wanted before routing it
    into an app. Keep a fallback separate from Q9U recovery.

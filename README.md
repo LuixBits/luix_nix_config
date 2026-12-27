@@ -145,8 +145,8 @@ Nix if you want a different persistent model; a local picker choice can be
 overwritten by the next rebuild. Claude's model choice stays in its user
 settings.
 
-On `pc`, Codex launched inside Herdr defaults to `gpt-6.2-astra` with
-`medium` reasoning. Explicit command-line model and effort choices take precedence.
+On `pc`, Codex launched inside Herdr defaults to `gpt-6.3-astra`. The wrapper
+keeps the configured reasoning effort and respects explicit model overrides.
 
 ## Graphify code indexes
 
@@ -194,5 +194,6 @@ supported scripts and configuration formats only. Always verify results in sourc
 | --- | --- |
 | `nix run .#pia-setup` | PIA VPN dedicated-IP setup/connect (source: `hosts/features/pia/`) |
 | `nix run .#openlinkhub-emergency` | Temporary cooling service on the pc without rebuilding (source: `hosts/features/corsair-cooling/`) |
+| `nix run .#pc-rgb -- off` | Turn off the three Corsair fan lights, pump ring, cooler display and ASRock motherboard lighting. Use `on` for dim lighting. Only the motherboard needs sudo. The cooling curve stays unchanged. |
 
 </details>

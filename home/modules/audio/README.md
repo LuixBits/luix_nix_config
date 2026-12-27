@@ -1,5 +1,45 @@
 # Audio troubleshooting
 
+## 2026-12-25 Wave:3 capture stall
+
+OBS Mic/Aux went silent around 11:29:45 CET. The Wave:3 (`0fd9:0070` on
+`5-2`) stayed connected. ALSA reported `RUNNING` at 48 kHz, but repeated
+reads of `/proc/asound/Wave3/pcm0c/sub0/status` showed the same `hw_ptr`
+(`8335778939`) and `tstamp` (`222546.193598610`). The kernel logged no USB
+error at the stall. The four audio services had zero automatic restarts.
+The Wave:3, EasyEffects and OBS links stayed active for 40 seconds, but the
+direct and processed level checks both timed out. The recording that began
+at 11:28:05 had silence from 01:39.4 through the end at 12:25.7.
+
+### Reopen only the stalled input
+
+Use this when the Wave:3 is the intended input, its capture counters stay
+frozen while a client is active, and the audio services still respond.
+Use `timeout -k 1s 5s pactl list short sources` to identify the current
+`alsa_input.usb-Elgato_…Wave_3…` source. Set `mic` to its full name. The
+`pactl` binary is in the `pulseaudio` package. The subshell tries to resume
+the source even if the suspend call times out.
+
+```sh
+(
+  case "${mic:-}" in
+    alsa_input.usb-Elgato_*Wave_3*) ;;
+    *) echo 'Set mic to the Wave:3 input name first.' >&2; exit 1 ;;
+  esac
+  trap 'timeout -k 1s 5s pactl suspend-source "$mic" 0' EXIT
+  timeout -k 1s 5s pactl suspend-source "$mic" 1 && sleep 0.5
+)
+```
+
+At 11:46:10 the ALSA trigger time changed and the counter resumed advancing
+at about 48,000 frames/s. No service restart, USB reset, profile change or
+OBS relinking was needed. Five passive checks over 40 seconds showed
+continued capture and both active OBS links. Three-second checks measured
+peaks of -44.6 dBFS on the Wave:3 and -38.0 dBFS on EasyEffects. Both
+monitor ports of the OBS `Mic/Aux` stream peaked at -38.4 dBFS with
+140,640 of 144,000 samples nonzero per channel. Luix confirmed meter
+movement and clear speech. The underlying trigger remains unknown.
+
 ## 2026-12-20 Samson Q9U appears briefly and disappears
 
 Use [`$fix-mic`](skills/fix-mic/SKILL.md) for this recurrence. Luix confirmed

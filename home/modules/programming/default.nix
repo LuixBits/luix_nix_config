@@ -57,6 +57,9 @@ in
 
       Before handing off a long task, use the post-task-review skill.
 
+      When three or more choices are open for Luix, or work is ready to be judged,
+      ask with the decision-page skill: a picture per answer, one click.
+
       ## Commit messages
 
       - Format commit subjects as `[App] Plain text description`.

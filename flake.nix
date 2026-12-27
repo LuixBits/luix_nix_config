@@ -127,6 +127,7 @@
           openlinkhub-emergency = pkgs.callPackage ./hosts/features/corsair-cooling/emergency.nix { };
         }
         // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          pc-rgb = pkgs.callPackage ./hosts/pc/rgb.nix { };
           dev-vm = pkgs.callPackage ./hosts/dev-vm/launcher.nix {
             vm = inputs.self.nixosConfigurations.dev-vm.config.system.build.vm;
           };
