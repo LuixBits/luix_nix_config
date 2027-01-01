@@ -49,7 +49,7 @@ let
     "m=BenQ EX3415R"
     "s=R7M0014701Q"
   ];
-  lgPortrait = [
+  lgRight = [
     "v=LG Electronics"
     "m=LG HDR 4K"
     "s=405NTQDBG628"
@@ -101,10 +101,8 @@ let
       output = [
         (mkOutput frameworkInternalDisplay "0,0" 2.0 { })
         (mkOutput benqMain "1440,0" 1.25 { })
-        # 1440 + (3440 / 1.25): keep the portrait display beside the BenQ.
-        (mkOutput lgPortrait "4192,0" 1.25 {
-          transform = "270";
-        })
+        # 1440 + (3440 / 1.25): keep the LG beside the BenQ.
+        (mkOutput lgRight "4192,0" 1.25 { })
       ];
     }
   ];

@@ -10,11 +10,11 @@ let
   isPcProfile = machine == "pc";
   laptopInternalOutput = "eDP-1";
   sharedMainOutput = "PNP(BNQ) BenQ EX3415R R7M0014701Q";
-  sharedRightPortraitOutput = "LG Electronics LG HDR 4K 405NTQDBG628";
+  sharedRightOutput = "LG Electronics LG HDR 4K 405NTQDBG628";
   # Match external displays by make/model/serial so DisplayLink connector order
   # changes do not break rotation/placement.
   pcMainOutput = sharedMainOutput;
-  pcRightPortraitOutput = sharedRightPortraitOutput;
+  pcRightOutput = sharedRightOutput;
   outputConfig =
     if isLaptopProfile then
       ''
@@ -29,9 +29,9 @@ let
             focus-at-startup
         }
 
-        output "${sharedRightPortraitOutput}" {
+        output "${sharedRightOutput}" {
             scale 1.25
-            transform "270"
+            transform "normal"
             position x=5086 y=0
         }
 
@@ -53,10 +53,10 @@ let
             focus-at-startup
         }
 
-        output "${pcRightPortraitOutput}" {
+        output "${pcRightOutput}" {
             mode "3840x2160@59.997"
             scale 1.25
-            transform "270"
+            transform "normal"
             position x=3440 y=0
         }
       ''

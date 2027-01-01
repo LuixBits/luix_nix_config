@@ -63,6 +63,10 @@ let
     exec ${lib.getExe' godot48.godot-mono "godot-mono"} --editor --path "$project" "$@"
   '';
 
+  deepseekCli = pkgs.writeShellScriptBin "deepseek" ''
+    exec "$HOME/projects/deepseek-super-server/tools/hermes-deepseek" "$@"
+  '';
+
   # The pinned Blender/ROCm packages otherwise collide through LLVM 19/22.
   # Keep the verified workaround local to Blender, never in the session env.
   # https://github.com/NixOS/nixpkgs/issues/530702
@@ -119,6 +123,7 @@ in
 
   home.packages = with pkgs; [
     codexAstra
+    deepseekCli
     walksteadEditor
     desktopPkgs.antigravity-ide
     desktopPkgs.chatgpt
